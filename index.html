@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Barberia · Venezia</title>
+<!-- Loos arriva dal kit Adobe Fonts di Enrico; se non carica, si vede Archivo al suo posto -->
+<link rel="stylesheet" href="https://use.typekit.net/era4bzi.css">
+<link rel="stylesheet" href="css/stile.css">
+<link rel="stylesheet" href="css/capitoli.css">
+</head>
+<body class="in-caricamento">
+
+<!-- 0. La pagina color carta che compare dal buco quando scrolli: dentro, nel rettangolo, c'è il video -->
+<div class="carta" id="carta">
+  <video id="video" class="video" src="video/apertura-30s.mp4" poster="img/apertura-30s-poster.jpg" muted loop playsinline preload="auto" aria-hidden="true"></video>
+</div>
+
+<canvas id="sfondo" aria-hidden="true"></canvas>
+
+
+<!-- 2. Il palco: un riquadro di 1440 x 810 come il frame Figma, ingrandito per coprire lo schermo -->
+<div class="scena">
+  <div class="palco" id="palco">
+
+    <!-- Uccelli e fiori: li crea js/intro.js dall'elenco PEZZI -->
+    <div class="pezzi" id="pezzi"></div>
+
+    <!-- Il lampo di luce quando i becchi si toccano -->
+    <div class="bacio" id="bacio" aria-hidden="true"></div>
+
+    <!-- Il riquadro centrale con titolo, frase e menu -->
+    <div class="riquadro" id="riquadro">
+      <h1 class="titolo" id="titolo">
+        <span class="tr"><span data-mescola>Beyond</span></span>
+        <span class="tr"><span data-mescola>Trends,</span></span>
+        <span class="tr"><span data-mescola>we</span></span>
+        <span class="tr"><span data-mescola>shape</span></span>
+        <span class="tr"><span data-mescola>identity.</span></span>
+      </h1>
+      <div class="sotto">
+        <p class="frase"><span class="riga"><span>Every frame is an act of</span></span><span class="riga"><span>freedom, a statement of self.</span></span></p>
+        <nav class="menu" aria-label="Menu principale">
+          <a href="#origini" class="voce"><span class="vr"><span data-mescola>The origins of the atelier</span><span class="num" aria-hidden="true">I</span></span></a>
+          <a href="#venezia" class="voce"><span class="vr"><span data-mescola>Venice</span><span class="num" aria-hidden="true">II</span></span></a>
+          <a href="#materia" class="voce"><span class="vr"><span data-mescola>The matter</span><span class="num" aria-hidden="true">III</span></span></a>
+          <a href="#mani" class="voce"><span class="vr"><span data-mescola>The hands</span><span class="num" aria-hidden="true">IV</span></span></a>
+          <a href="#forme" class="voce"><span class="vr"><span data-mescola>The shapes</span><span class="num" aria-hidden="true">V</span></span></a>
+          <a href="#friends" class="voce"><span class="vr"><span data-mescola>Friends</span><span class="num" aria-hidden="true">VI</span></span></a>
+          <a href="#il-tuo-occhiale" class="voce"><span class="vr"><span data-mescola>Your frame</span><span class="num" aria-hidden="true">VII</span></span></a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Le linee di costruzione (cerchi del quadrifoglio, diagonali, orizzontale, cornice) -->
+    <svg class="linee" id="linee" viewBox="0 0 1440 810" aria-hidden="true">
+      <g class="cerchi">
+        <circle  cx="720"   cy="405"   r="317"/>
+        <circle  cx="720.5" cy="206.5" r="118.5"/>
+        <ellipse cx="720.5" cy="317"   rx="118.5" ry="92"/>
+        <ellipse cx="720.5" cy="501"   rx="118.5" ry="92"/>
+        <ellipse cx="812.5" cy="404.5" rx="92"    ry="118.5"/>
+        <ellipse cx="628.5" cy="404.5" rx="92"    ry="118.5"/>
+        <circle  cx="720.5" cy="603.5" r="118.5"/>
+        <circle  cx="522"   cy="405"   r="118.5"/>
+        <circle  cx="919"   cy="405"   r="118.5"/>
+      </g>
+      <g class="rette">
+        <line x1="121"  y1="805" x2="939"  y2="-13"/>
+        <line x1="522"  y1="805" x2="1340" y2="-13"/>
+        <line x1="117"  y1="0"   x2="935"  y2="818"/>
+        <line x1="510"  y1="-4"  x2="1328" y2="814"/>
+        <line x1="720"  y1="405" x2="10"   y2="405"/>
+        <line x1="720"  y1="405" x2="1440" y2="405"/>
+      </g>
+      <rect class="cornice" x="550" y="195" width="340" height="420" rx="2"/>
+    </svg>
+
+    <!-- Il logo intero con VENEZIA: bianco sulle nuvole, verde sulla carta -->
+    <a href="#" class="logo" id="logo" aria-label="In Barberia Venezia, home"><span class="marchio"></span></a>
+  </div>
+</div>
+
+<!-- La colonna di sinistra (frame Figma "Homepage 2" e "Homepage 3"): titolo piccolo, menu, nota legale.
+     Sta ferma sullo schermo; le righe entrano una alla volta quando il menu centrale se ne va. -->
+<div class="fianco" id="fianco">
+  <p class="f-titolo"><span class="fr"><span>Beyond Trends,</span></span><span class="fr"><span>we shape identity.</span></span></p>
+  <nav class="f-menu" aria-label="Menu">
+    <a href="#origini" class="fv"><span class="vr"><span class="t">The origins of the atelier</span><span class="num" aria-hidden="true">I</span></span></a>
+    <a href="#venezia" class="fv"><span class="vr"><span class="t">Venice</span><span class="num" aria-hidden="true">II</span></span></a>
+    <a href="#materia" class="fv"><span class="vr"><span class="t">The matter</span><span class="num" aria-hidden="true">III</span></span></a>
+    <a href="#mani" class="fv"><span class="vr"><span class="t">The hands</span><span class="num" aria-hidden="true">IV</span></span></a>
+    <a href="#forme" class="fv"><span class="vr"><span class="t">The shapes</span><span class="num" aria-hidden="true">V</span></span></a>
+    <a href="#friends" class="fv"><span class="vr"><span class="t">Friends</span><span class="num" aria-hidden="true">VI</span></span></a>
+    <a href="#il-tuo-occhiale" class="fv"><span class="vr"><span class="t">Your frame</span><span class="num" aria-hidden="true">VII</span></span></a>
+  </nav>
+  <p class="f-nota"><span class="fr"><span>© 2026 by In Barberia Venezia IT 05330180265 |</span></span><span class="fr"><span><a href="#">Privacy Policy</a> | <a href="#">Terms and conditions of services</a></span></span></p>
+</div>
+
+<!-- Lo spazio da scrollare: dà la lunghezza al passaggio colibrì → buco → video -->
+<div class="corsa" aria-hidden="true"></div>
+
+<!-- ===================== I CAPITOLI =====================
+     Vengono dopo l'intro e il video. La struttura segue Shopify Editions Winter '26:
+     apertura scura con titolo gigante, frase in Trirong, poi testi e riquadri sulla carta.
+     I testi sono PROVVISORI (inventati per dare la misura). I riquadri con la croce sono segnaposto:
+     in alto dicono se lì va una foto o un video e il formato, in basso che cosa mostrare. -->
+<main class="capitoli" id="capitoli">
+
+  <!-- I · LE ORIGINI -->
+  <section class="cap" id="origini">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="La porta dell'atelier che si apre, la prima luce sul banco"><i></i></div>
+      <p class="cap-num">I</p>
+      <h2 class="cap-titolo"><span>Origins</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 1 / span 9">An atelier begins with a bench, a window and two people who decided to take their time.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 5">
+        <p class="etichetta">Since 1980</p>
+        <p class="testo">In Barberia was born from a simple conviction: a pair of glasses should be made for one face, and for that face only. Antonio Battaglia and Marco Andreoni still work that way, a few steps from San Marco.</p>
+        <a class="collegamento" href="#">Read the whole story</a>
+      </div>
+      <div class="ap" style="grid-column: 8 / span 5">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Foto" data-formato="4:5" data-nota="Antonio e Marco al banco di lavoro"></div>
+      </div>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / -1">
+        <div class="seg" style="--r: 21 / 9" data-tipo="Foto" data-formato="21:9" data-nota="L'interno dell'atelier di Calle dei Fuseri, tutto il locale"></div>
+      </div>
+    </div>
+    <div class="blocco stretto griglia">
+      <div class="cifra ap" style="grid-column: 1 / span 4"><b>1980</b><span>The year the work began.</span></div>
+      <div class="cifra ap" style="grid-column: 5 / span 4"><b>2</b><span>Ateliers, in Venice and in Treviso.</span></div>
+      <div class="cifra ap" style="grid-column: 9 / span 4"><b>1</b><span>Frame at a time, for one person.</span></div>
+    </div>
+  </section>
+
+  <!-- II · VENEZIA -->
+  <section class="cap" id="venezia">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="Venezia la mattina presto: una calle vuota, l'acqua ferma"><i></i></div>
+      <p class="cap-num">II</p>
+      <h2 class="cap-titolo"><span>Venice</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 3 / span 9">Venice teaches patience. Nothing here arrives quickly, and almost everything lasts.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 4">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Foto" data-formato="4:5" data-nota="La calle, vista dalla porta"></div>
+        <p class="didascalia"><b>The calle</b><span>Calle dei Fuseri, between the Frezzaria and San Luca.</span></p>
+      </div>
+      <div class="ap" style="grid-column: 5 / span 4; margin-top: calc(90px * var(--k))">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Foto" data-formato="4:5" data-nota="La luce sul muro o sull'acqua"></div>
+        <p class="didascalia"><b>The light</b><span>It changes every hour, and with it the colour of every material.</span></p>
+      </div>
+      <div class="ap" style="grid-column: 9 / span 4">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Foto" data-formato="4:5" data-nota="L'acqua, un riflesso"></div>
+        <p class="didascalia"><b>The water</b><span>A city that moves at walking pace.</span></p>
+      </div>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / -1">
+        <div class="seg" style="--r: 16 / 9" data-tipo="Video" data-formato="16:9" data-nota="Il video girato a Venezia, montaggio lungo"><i></i></div>
+      </div>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 6">
+        <div class="seg" style="--r: 3 / 2" data-tipo="Foto" data-formato="3:2" data-nota="L'atelier di Treviso, esterno o vetrina"></div>
+      </div>
+      <div class="ap" style="grid-column: 8 / span 5">
+        <p class="etichetta">And Treviso</p>
+        <p class="testo">The second atelier is on the mainland, in via Tommaso Salsa. Same bench, same hands, a different light.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- III · LA MATERIA -->
+  <section class="cap" id="materia">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="Una lastra di acetato controluce, ripresa vicinissima e lenta"><i></i></div>
+      <p class="cap-num">III</p>
+      <h2 class="cap-titolo"><span>Matter</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 1 / span 9">Before the shape there is the matter. We choose it slowly, because it will stay with you for years.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 6">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Foto" data-formato="4:5" data-nota="Lastre di acetato, colori e trasparenze"></div>
+        <p class="didascalia"><b>Acetate</b><span>Aged cellulose acetate. Deep colour, warm to the touch, cut from the sheet.</span></p>
+        <a class="collegamento" href="#">About acetate</a>
+      </div>
+      <div class="ap" style="grid-column: 7 / span 6">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Foto" data-formato="4:5" data-nota="Placche di corno di bufalo, le venature"></div>
+        <p class="didascalia"><b>Buffalo horn</b><span>No two plates are alike. Each one carries its own grain.</span></p>
+        <a class="collegamento" href="#">About horn</a>
+      </div>
+    </div>
+    <div class="blocco griglia">
+      <h3 class="sottotitolo ap" style="grid-column: 1 / -1">Colours, up close</h3>
+      <div class="ap" style="grid-column: 1 / span 3"><div class="seg" style="--r: 1 / 1" data-tipo="Foto" data-formato="1:1" data-nota="Particolare"></div><p class="didascalia"><b>Havana</b></p></div>
+      <div class="ap" style="grid-column: 4 / span 3"><div class="seg" style="--r: 1 / 1" data-tipo="Foto" data-formato="1:1" data-nota="Particolare"></div><p class="didascalia"><b>Honey</b></p></div>
+      <div class="ap" style="grid-column: 7 / span 3"><div class="seg" style="--r: 1 / 1" data-tipo="Foto" data-formato="1:1" data-nota="Particolare"></div><p class="didascalia"><b>Smoke</b></p></div>
+      <div class="ap" style="grid-column: 10 / span 3"><div class="seg" style="--r: 1 / 1" data-tipo="Foto" data-formato="1:1" data-nota="Particolare"></div><p class="didascalia"><b>Ivory</b></p></div>
+    </div>
+  </section>
+
+  <!-- IV · LE MANI -->
+  <section class="cap" id="mani">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="Le mani al banco, la lima sulla montatura"><i></i></div>
+      <p class="cap-num">IV</p>
+      <h2 class="cap-titolo"><span>Hands</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 3 / span 9">A frame passes through the same hands many times before it is ready.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="passo ap" style="grid-column: 1 / span 4">
+        <p class="n">01</p><h3>Drawing</h3>
+        <p class="testo piccolo">Everything starts on paper. The line of the frame is drawn at full size, by hand.</p>
+      </div>
+      <div class="ap" style="grid-column: 6 / span 7"><div class="seg" style="--r: 4 / 3" data-tipo="Video" data-formato="4:3" data-nota="Il disegno della montatura"><i></i></div></div>
+    </div>
+    <div class="blocco stretto griglia">
+      <div class="ap" style="grid-column: 1 / span 7"><div class="seg" style="--r: 4 / 3" data-tipo="Video" data-formato="4:3" data-nota="Il taglio della lastra"><i></i></div></div>
+      <div class="passo ap" style="grid-column: 9 / span 4">
+        <p class="n">02</p><h3>Cutting</h3>
+        <p class="testo piccolo">The shape is cut from the sheet. From here on, the material decides as much as we do.</p>
+      </div>
+    </div>
+    <div class="blocco stretto griglia">
+      <div class="passo ap" style="grid-column: 1 / span 4">
+        <p class="n">03</p><h3>Filing</h3>
+        <p class="testo piccolo">Edges, bridge, temples. The file takes away what is not needed, a little at a time.</p>
+      </div>
+      <div class="ap" style="grid-column: 6 / span 7"><div class="seg" style="--r: 4 / 3" data-tipo="Video" data-formato="4:3" data-nota="La lima, i dettagli del ponte"><i></i></div></div>
+    </div>
+    <div class="blocco stretto griglia">
+      <div class="ap" style="grid-column: 1 / span 7"><div class="seg" style="--r: 4 / 3" data-tipo="Video" data-formato="4:3" data-nota="La lucidatura"><i></i></div></div>
+      <div class="passo ap" style="grid-column: 9 / span 4">
+        <p class="n">04</p><h3>Polishing</h3>
+        <p class="testo piccolo">The last passage gives the surface its depth. It cannot be hurried.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- V · LE FORME -->
+  <section class="cap" id="forme">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="Una fila di montature sul supporto, la camera scorre piano"><i></i></div>
+      <p class="cap-num">V</p>
+      <h2 class="cap-titolo"><span>Shapes</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 1 / span 9">Every shape has a character. Some are quiet, some are not.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 4"><div class="seg" style="--r: 4 / 3" data-tipo="Foto" data-formato="4:3" data-nota="Occhiale sul supporto, vista principale"></div><p class="didascalia"><b>[Model name]</b><span>One line on the city or the figure that inspired it.</span></p></div>
+      <div class="ap" style="grid-column: 5 / span 4"><div class="seg" style="--r: 4 / 3" data-tipo="Foto" data-formato="4:3" data-nota="Occhiale sul supporto, vista principale"></div><p class="didascalia"><b>[Model name]</b><span>One line on the city or the figure that inspired it.</span></p></div>
+      <div class="ap" style="grid-column: 9 / span 4"><div class="seg" style="--r: 4 / 3" data-tipo="Foto" data-formato="4:3" data-nota="Occhiale sul supporto, vista principale"></div><p class="didascalia"><b>[Model name]</b><span>One line on the city or the figure that inspired it.</span></p></div>
+      <div class="ap" style="grid-column: 1 / span 4"><div class="seg" style="--r: 4 / 3" data-tipo="Foto" data-formato="4:3" data-nota="Occhiale sul supporto, vista principale"></div><p class="didascalia"><b>[Model name]</b><span>One line on the city or the figure that inspired it.</span></p></div>
+      <div class="ap" style="grid-column: 5 / span 4"><div class="seg" style="--r: 4 / 3" data-tipo="Foto" data-formato="4:3" data-nota="Occhiale sul supporto, vista principale"></div><p class="didascalia"><b>[Model name]</b><span>One line on the city or the figure that inspired it.</span></p></div>
+      <div class="ap" style="grid-column: 9 / span 4"><div class="seg" style="--r: 4 / 3" data-tipo="Foto" data-formato="4:3" data-nota="Occhiale sul supporto, vista principale"></div><p class="didascalia"><b>[Model name]</b><span>One line on the city or the figure that inspired it.</span></p></div>
+    </div>
+    <div class="blocco stretto griglia">
+      <div class="ap" style="grid-column: 1 / span 6">
+        <p class="testo">The collection is a starting point. Each shape can change in size, material and finish until it is yours.</p>
+        <a class="collegamento" href="#">See all the shapes</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VI · FRIENDS -->
+  <section class="cap" id="friends">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="Un ritratto in movimento: una persona con il suo occhiale"><i></i></div>
+      <p class="cap-num">VI</p>
+      <h2 class="cap-titolo"><span>Friends</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 3 / span 9">The people who wear our frames are the best way to describe them.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 4"><div class="seg" style="--r: 3 / 4" data-tipo="Foto" data-formato="3:4" data-nota="Ritratto"></div><p class="didascalia"><b>[Name Surname]</b><span>[Profession]. Two lines on how the frame came to be: where we met, which shape, which material.</span></p></div>
+      <div class="ap" style="grid-column: 5 / span 4; margin-top: calc(90px * var(--k))"><div class="seg" style="--r: 3 / 4" data-tipo="Foto" data-formato="3:4" data-nota="Ritratto"></div><p class="didascalia"><b>[Name Surname]</b><span>[Profession]. Two lines on how the frame came to be: where we met, which shape, which material.</span></p></div>
+      <div class="ap" style="grid-column: 9 / span 4"><div class="seg" style="--r: 3 / 4" data-tipo="Foto" data-formato="3:4" data-nota="Ritratto"></div><p class="didascalia"><b>[Name Surname]</b><span>[Profession]. Two lines on how the frame came to be: where we met, which shape, which material.</span></p></div>
+    </div>
+    <div class="blocco griglia">
+      <div class="ap" style="grid-column: 1 / span 4">
+        <p class="etichetta">Meetings abroad</p>
+        <p class="testo piccolo">A few times a year the bench travels. We meet people where they live and take their measurements there.</p>
+      </div>
+      <ul class="elenco ap" style="grid-column: 6 / span 7">
+        <li>New York <span>i</span></li>
+        <li>Vienna <span>ii</span></li>
+        <li>Milan <span>iii</span></li>
+        <li>Miami <span>iv</span></li>
+        <li>Athens <span>v</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- VII · IL TUO OCCHIALE -->
+  <section class="cap" id="il-tuo-occhiale">
+    <header class="cap-apre">
+      <div class="seg scuro" data-tipo="Video" data-formato="schermo intero" data-nota="Un occhiale finito, appoggiato sul banco, pronto per chi lo porterà"><i></i></div>
+      <p class="cap-num">VII</p>
+      <h2 class="cap-titolo"><span>Your frame</span></h2>
+    </header>
+    <div class="blocco griglia">
+      <p class="detto ap" style="grid-column: 1 / span 9">It starts with a conversation. The rest follows from there.</p>
+    </div>
+    <div class="blocco griglia">
+      <div class="fermo ap" style="grid-column: 1 / span 6">
+        <div class="seg" style="--r: 4 / 5" data-tipo="Video" data-formato="4:5" data-nota="Il su misura dall'incontro alla consegna (il video del laboratorio)"><i></i></div>
+      </div>
+      <div class="colonna-passi" style="grid-column: 8 / span 5">
+        <div class="passo ap"><p class="n">i</p><h3>The meeting</h3><p class="testo piccolo">We sit down and talk: how you live, what you wear, what you would like to see in the mirror.</p></div>
+        <div class="passo ap"><p class="n">ii</p><h3>The measure</h3><p class="testo piccolo">We take the measurements of your face. They are the drawing your frame will follow.</p></div>
+        <div class="passo ap"><p class="n">iii</p><h3>The choices</h3><p class="testo piccolo">Shape, material, finish. One decision at a time, with no hurry.</p></div>
+        <div class="passo ap"><p class="n">iv</p><h3>The wait</h3><p class="testo piccolo">Your frame is made by hand in the atelier. It takes the time it takes.</p></div>
+        <div class="passo ap"><p class="n">v</p><h3>The delivery</h3><p class="testo piccolo">Your name engraved inside the temple, your initials on the leather case. We adjust it on you, and it is yours.</p></div>
+      </div>
+    </div>
+
+    <!-- L'invito: detto con calma, niente pulsanti insistenti -->
+    <div class="invito griglia" id="contatti">
+      <h3 class="sottotitolo ap" style="grid-column: 1 / span 7">Come and see us, when you have time.</h3>
+      <div class="atelier ap" style="grid-column: 1 / span 4">
+        <h3>Venezia</h3>
+        <p class="testo piccolo">Calle dei Fuseri 4373, San Marco<br>[telephone]</p>
+      </div>
+      <div class="atelier ap" style="grid-column: 5 / span 4">
+        <h3>Treviso</h3>
+        <p class="testo piccolo">Via Tommaso Salsa 2B<br>[telephone]</p>
+      </div>
+      <div class="ap" style="grid-column: 9 / span 4">
+        <p class="testo piccolo">We receive by appointment, so that the time is all yours.</p>
+        <a class="collegamento" href="#">Arrange a visit</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="piede">
+    <span class="marchio" role="img" aria-label="In Barberia Venezia"></span>
+    <p>© 2026 by In Barberia Venezia IT 05330180265 · <a href="#">Privacy Policy</a> · <a href="#">Terms and conditions of services</a></p>
+  </footer>
+</main>
+
+<!-- Pulsante provvisorio per rivedere l'intro: nel sito finale non ci sarà -->
+<button class="rivedi" id="rivedi" type="button">↻ Rivedi l'intro</button>
+
+<script src="js/libs/gsap.min.js"></script>
+<script src="js/intro.js"></script>
+<script src="js/capitoli.js"></script>
+</body>
+</html>
