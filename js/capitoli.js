@@ -15,7 +15,7 @@
     var meta = a.getAttribute("href").length > 1 ? document.querySelector(a.getAttribute("href")) : null;
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      if (!meta && a.id !== "logo") return;                           // collegamenti ancora senza pagina: non fanno nulla
+      if (!meta && !a.classList.contains("logo") && !a.classList.contains("f-logo")) return;   // collegamenti ancora senza pagina: non fanno nulla
       if (!document.body.classList.contains("pronto")) return;       // durante l'intro non si scorre
       var y = meta ? meta.getBoundingClientRect().top + window.scrollY : 0;
       window.scrollTo({ top: y, behavior: "smooth" });
@@ -49,6 +49,39 @@
     daMostrare.forEach(function (el) { occhio.observe(el); });
   } else {
     daMostrare.forEach(function (el) { el.classList.add("visto"); });
+  }
+
+
+  /* 4. Il logo vola dal centro in alto a sinistra quando il menu lascia il centro (e torna se risali).
+     Misuriamo dove sta il logo grande e dove deve arrivare, poi lo facciamo scivolare tra i due punti. */
+  var fianco = document.getElementById("fianco"), logoLato = document.getElementById("logoLato");
+  var logoCentro = document.querySelector("#logo .marchio");
+  if (fianco && logoLato && logoCentro && window.gsap) {
+    var aLato = false, volo = null;
+    function distanza() {
+      var a = logoCentro.getBoundingClientRect(), b = logoLato.getBoundingClientRect();
+      gsap.set(logoLato, { clearProps: "transform" });
+      b = logoLato.getBoundingClientRect();
+      return { x: a.left - b.left, y: a.top - b.top, s: a.width / b.width };
+    }
+    function vola(su) {
+      if (su === aLato) return;
+      aLato = su;
+      if (volo) volo.kill();
+      var d = distanza();
+      if (su) {
+        document.body.classList.add("logo-a-lato");
+        gsap.set(logoLato, { opacity: 1, x: d.x, y: d.y, scale: d.s });
+        volo = gsap.to(logoLato, { x: 0, y: 0, scale: 1, duration: 1.2, ease: "expo.inOut", delay: 0.25 });
+      } else {
+        volo = gsap.to(logoLato, { x: d.x, y: d.y, scale: d.s, duration: 0.9, ease: "expo.inOut", onComplete: function () {
+          gsap.set(logoLato, { opacity: 0 });
+          document.body.classList.remove("logo-a-lato");
+        } });
+      }
+    }
+    new MutationObserver(function () { vola(fianco.classList.contains("attivo")); })
+      .observe(fianco, { attributes: true, attributeFilter: ["class"] });
   }
 
   /* I titoli giganti: se una parola è più larga del riquadro, la rimpiccioliamo quanto basta */

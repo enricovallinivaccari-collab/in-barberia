@@ -5,12 +5,13 @@
    I riquadri grigi con la croce sono SEGNAPOSTO: dicono che cosa andrà lì (foto o video) e in che formato. */
 
 :root {
-  --sx: calc(360px * var(--k));        /* dove comincia il contenuto: lascia libera la colonna del menu */
+  --sx: calc(288px * var(--k));        /* dove comincia il contenuto: il 20% dello schermo, come in Shopify Editions */
   --dx: calc(15px * var(--k));         /* margine destro */
   --passo: calc(12px * var(--k));      /* spazio tra le colonne della griglia */
   --inchiostro: #373A36;
-  --segna: #E3DED7;                    /* fondo dei segnaposto chiari */
+  --segna: #C7C7B6;                    /* fondo dei segnaposto chiari, un tono sotto la carta */
   --filo: rgba(0, 89, 76, .22);        /* linee sottili verdi */
+  --carta: #D5D5C6;                    /* fondo della pagina scelto da Enrico (5/12), al posto del bianco sporco #F4F1ED */
 }
 
 .capitoli {
@@ -129,6 +130,15 @@
   font-family: var(--serif); font-size: calc(13px * var(--k)); line-height: 1.2; }
 .piede .marchio { width: calc(220px * var(--k)); height: calc(62px * var(--k)); -webkit-mask-position: left bottom; mask-position: left bottom; }
 .piede a:hover { text-decoration: underline; }
+
+/* ---------- Colonna di sinistra stretta, misure di Shopify Editions (a 1440: margine 12, menu largo 145) ---------- */
+.f-logo { position: absolute; left: calc(12px * var(--k)); top: calc(33px * var(--k));
+  width: max(140px, calc(140px * var(--k))); aspect-ratio: 160 / 45; display: block;
+  opacity: 0; transform-origin: 0 0; will-change: transform; }
+.f-logo .marchio { -webkit-mask-position: left center; mask-position: left center; }
+body.logo-a-lato #logo { visibility: hidden; }
+.f-menu { left: calc(12px * var(--k)); width: calc(145px * var(--k)); bottom: calc(82px * var(--k)); }
+.f-nota { left: calc(12px * var(--k)); bottom: calc(14px * var(--k)); font-size: calc(11px * var(--k)); line-height: 1.12; }
 
 /* ---------- Il menu a sinistra segna il capitolo in cui ti trovi ---------- */
 .f-menu.segna .fv > span { opacity: .4; }
