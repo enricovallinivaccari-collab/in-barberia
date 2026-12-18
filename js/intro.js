@@ -733,7 +733,7 @@
   hamburger.addEventListener("click", function () { apri(!aperta, false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && aperta) apri(false, false); });
 
-  // I collegamenti del menu non hanno ancora una pagina: per ora non fanno nulla.
+  // I collegamenti senza pagina (href="#") non fanno nulla.
   // Il logo e la frase in alto riportano all'inizio.
   document.querySelectorAll('a[href="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
@@ -742,6 +742,20 @@
         salto = Date.now() + 3000;           // durante il ritorno all'inizio la fermata sul video non scatta
         if (lenis) lenis.scrollTo(0, { duration: 2.4 }); else window.scrollTo({ top: 0, behavior: "smooth" });
       }
+    });
+  });
+
+  // Le voci del menu (e i link dentro la pagina) portano alla loro sezione, scorrendo piano.
+  document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var dove = document.querySelector(a.getAttribute("href"));
+      if (!dove) return;
+      e.preventDefault();
+      if (!document.body.classList.contains("pronto")) return;
+      if (aperta) apri(false, false);
+      salto = Date.now() + 4000;             // andando a una sezione la fermata sul video non scatta
+      if (lenis) lenis.scrollTo(dove, { duration: 2.4, offset: -10 });
+      else window.scrollTo({ top: dove.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
     });
   });
 
