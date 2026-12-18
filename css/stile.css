@@ -170,3 +170,5 @@ body.pronto .rivedi { opacity: 1; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-stopped { overflow: clip; }
+/* Pagina color carta a tutto schermo: i livelli dell'intro sotto non servono (vedi "coperto" in intro.js) */
+body.coperto #sfondo, body.coperto .carta, body.coperto .scena { display: none; }
