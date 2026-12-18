@@ -367,8 +367,14 @@
 
   /* ---------- 5. Ciclo di disegno (60 volte al secondo) ---------- */
   var t0 = performance.now();
+  // Quando la pagina color carta copre tutto lo schermo, cielo, video e palco non si vedono più:
+  // li nascondiamo e smettiamo di disegnarli, così lo scorrimento resta fluido (prima pesava 3-4 volte di più).
+  var paginaEl = document.getElementById("pagina"), eraCoperto = false;
   function ciclo(now) {
     var t = (now - t0) / 1000;
+    var coperto = !!paginaEl && paginaEl.getBoundingClientRect().top <= 0;
+    if (coperto !== eraCoperto) { document.body.classList.toggle("coperto", coperto); eraCoperto = coperto; ultimoDisegnoV = -1; }
+    if (coperto) { scorri(t); requestAnimationFrame(ciclo); return; }
     if (touch) { mira.x = Math.sin(t * 0.25) * 0.5; mira.y = Math.cos(t * 0.19) * 0.35; }
     mouse.x += (mira.x - mouse.x) * 0.055;
     mouse.y += (mira.y - mouse.y) * 0.055;
