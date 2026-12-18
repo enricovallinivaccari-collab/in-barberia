@@ -730,9 +730,41 @@
   document.querySelectorAll('a[href="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
       e.preventDefault();
-      if ((a === logo || a.id === "tFrase") && document.body.classList.contains("pronto")) window.scrollTo({ top: 0, behavior: "smooth" });
+      if ((a === logo || a.id === "tFrase") && document.body.classList.contains("pronto")) {
+        salto = Date.now() + 2500;           // durante il ritorno all'inizio la fermata sul video non scatta
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     });
   });
+
+  /* ---------- 5c. La fermata sul video ----------
+     Quando il video è tutto aperto (2 schermi di scroll) la pagina si ferma lì, anche con uno scroll forte.
+     Resta ferma finché il gesto non è finito (mezzo secondo senza rotellina o dita); poi uno scroll nuovo
+     la fa proseguire. Vale scendendo e risalendo. */
+  var FERMATA = 2.0, bloccato = false, ultimoGesto = 0, yPrima = 0, salto = 0;
+  function quotaFermata() { return Math.round(FERMATA * innerHeight); }
+  window.addEventListener("scroll", function () {
+    var y = scrollY, f = quotaFermata();
+    if (bloccato) { if (y !== f) window.scrollTo({ top: f, behavior: "instant" }); }
+    else if (Date.now() > salto && document.body.classList.contains("pronto") &&
+             ((yPrima < f && y > f) || (yPrima > f && y < f))) {
+      bloccato = true; ultimoGesto = performance.now();
+      window.scrollTo({ top: f, behavior: "instant" });
+      y = f;
+    }
+    yPrima = y;
+  }, { passive: true });
+  function gesto(e) {
+    if (!bloccato) return;
+    ultimoGesto = performance.now();
+    if (e.cancelable) e.preventDefault();       // blocca anche l'inerzia del trackpad
+  }
+  window.addEventListener("wheel", gesto, { passive: false });
+  window.addEventListener("touchmove", gesto, { passive: false });
+  (function sblocca() {
+    if (bloccato && performance.now() - ultimoGesto > 500) bloccato = false;
+    requestAnimationFrame(sblocca);
+  })();
 
   /* ---------- 6. Testo che "si mescola": lettere a caso che si fermano una alla volta ---------- */
   var SEGNI = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz·/";
