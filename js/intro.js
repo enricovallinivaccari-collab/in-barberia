@@ -1,8 +1,8 @@
 /* In Barberia · sito-v3 · intro in stile "Editions"
-   Ordine: 1) linee che si compongono e titolo che "si mescola"
+   Ordine: 1) linee che si compongono e il logo che compare al centro
            2) lo sfondo di nuvole si accende come carta che brucia, con un bordo di luce
            3) fiori e uccelli entrano dai bordi, sfocati, e si posano al loro posto
-           4) titolo sale, frase e menu compaiono, logo in alto
+           4) il logo sale in alto, nel riquadro compaiono titolo, frase e menu
            5) il mouse sposta i livelli a velocità diverse: effetto 3D (parallasse)
    Le posizioni dei pezzi sono quelle del frame Figma "Homepage" (1440 x 810). */
 (function () {
@@ -36,7 +36,7 @@
 
   var $ = function (s) { return document.querySelector(s); };
   var palco = $("#palco"), contenitore = $("#pezzi"), canvas = $("#sfondo");
-  var titolo = $("#titolo"), logo = $("#logo");
+  var titolo = $("#titolo"), logo = $("#logo"), testata = $("#testata"), hamburger = $("#hamburger");
 
   /* ---------- 1. Scala del palco: copre lo schermo come "object-fit: cover" ---------- */
   var scala = 1;
@@ -126,7 +126,6 @@
   /* Il riquadro, le linee e il logo si muovono poco: sono "vicini al vetro" */
   livelli.push({ el: $("#riquadro"), prof: 0.12, x: 0, y: 0 });
   livelli.push({ el: $("#linee"), prof: 0.06, x: 0, y: 0 });
-  livelli.push({ el: logo, prof: 0.18, x: 0, y: 0 });
 
   /* ---------- 3. Sfondo in WebGL: nuvole + bordo di luce che si allarga ---------- */
   var gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
@@ -238,6 +237,117 @@
   }
   dimensionaTela();
 
+  /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
+     Una seconda tela WebGL disegna il video dentro il riquadro con margine 15 px e angoli di 10 px.
+     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di carta bruciata
+     delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
+  var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
+  var gv = telaV.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
+  var UV = {}, texV = null, posterV = new Image(), fonteV = null;
+  var FSV = [
+    "precision highp float;",
+    "uniform sampler2D u_v;uniform vec2 u_res,u_vRes;uniform float u_b,u_m,u_r,u_t;",
+    "float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+    "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
+    " return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
+    "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}",
+    "void main(){",
+    " vec2 fc=gl_FragCoord.xy; fc.y=u_res.y-fc.y;",
+    // il riquadro del video: margine u_m, angoli u_r (in pixel della tela)
+    " vec2 dim=u_res-2.*u_m; vec2 p=fc-u_m;",
+    " vec2 q0=abs(p-dim*.5)-(dim*.5-u_r); float dr=length(max(q0,0.))+min(max(q0.x,q0.y),0.)-u_r;",
+    " float dentro=1.-smoothstep(-.5,.5,dr);",
+    // il video riempie il riquadro come object-fit: cover
+    " vec2 s=p/dim; float rd=dim.x/dim.y, rv=u_vRes.x/u_vRes.y; vec2 uv=s;",
+    " if(rd>rv){uv.y=(s.y-.5)*rv/rd+.5;}else{uv.x=(s.x-.5)*rd/rv+.5;}",
+    " vec3 o=texture2D(u_v,clamp(uv,0.,1.)).rgb;",
+    " float alfa=dentro;",
+    " if(u_b>0.){",
+    "  vec2 sc=fc/u_res; float rs=u_res.x/u_res.y; vec2 q=sc*vec2(rs,1.);",
+    "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
+    // la linea del fuoco sale dal fondo dello schermo fino a sopra il bordo alto
+    "  float linea=1.12-u_b*1.5;",
+    "  float eb=sc.y-linea+(r2-.5)*.45*smoothstep(0.,.08,u_b);",
+    "  eb=-eb;",
+    "  alfa*=smoothstep(0.,.004,eb);",
+    "  float tremo=.7+.3*n(q*38.+vec2(u_t*2.3,-u_t*1.7));",
+    "  float bruno=1.-smoothstep(.02,.16,eb);",
+    "  float carbone=1.-smoothstep(.0,.05,eb);",
+    "  float brace=exp(-max(eb,0.)*230.)*step(0.,eb);",
+    "  float bricioli=smoothstep(.8,.95,n(q*70.))*exp(-max(eb,0.)*70.)*step(0.,eb);",
+    "  o=mix(o,o*vec3(.62,.40,.24),bruno*.6);",
+    "  o=mix(o,vec3(.075,.045,.03),carbone*.92);",
+    "  o+=vec3(1.,.40,.07)*(brace*1.5+bricioli*.9)*tremo;",
+    " }",
+    " gl_FragColor=vec4(o,alfa);",
+    "}"
+  ].join("\n");
+  if (gv) {
+    var progV = gv.createProgram();
+    var sh = function (t, src) { var x = gv.createShader(t); gv.shaderSource(x, src); gv.compileShader(x);
+      if (!gv.getShaderParameter(x, gv.COMPILE_STATUS)) { console.warn(gv.getShaderInfoLog(x)); } return x; };
+    gv.attachShader(progV, sh(gv.VERTEX_SHADER, VS));
+    gv.attachShader(progV, sh(gv.FRAGMENT_SHADER, FSV));
+    gv.linkProgram(progV);
+    if (!gv.getProgramParameter(progV, gv.LINK_STATUS)) { console.warn(gv.getProgramInfoLog(progV)); gv = null; }
+  }
+  if (gv) {
+    gv.useProgram(progV);
+    gv.bindBuffer(gv.ARRAY_BUFFER, gv.createBuffer());
+    gv.bufferData(gv.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gv.STATIC_DRAW);
+    var locV = gv.getAttribLocation(progV, "a");
+    gv.enableVertexAttribArray(locV);
+    gv.vertexAttribPointer(locV, 2, gv.FLOAT, false, 0, 0);
+    ["u_v", "u_res", "u_vRes", "u_b", "u_m", "u_r", "u_t"].forEach(function (k) { UV[k] = gv.getUniformLocation(progV, k); });
+    texV = gv.createTexture();
+    gv.bindTexture(gv.TEXTURE_2D, texV);
+    gv.texParameteri(gv.TEXTURE_2D, gv.TEXTURE_WRAP_S, gv.CLAMP_TO_EDGE);
+    gv.texParameteri(gv.TEXTURE_2D, gv.TEXTURE_WRAP_T, gv.CLAMP_TO_EDGE);
+    gv.texParameteri(gv.TEXTURE_2D, gv.TEXTURE_MIN_FILTER, gv.LINEAR);
+    gv.texParameteri(gv.TEXTURE_2D, gv.TEXTURE_MAG_FILTER, gv.LINEAR);
+    gv.uniform1i(UV.u_v, 0);
+    // finché il video non ha il primo fotogramma, si vede l'immagine di copertina
+    posterV.onload = function () { if (!fonteV) carica1(posterV, posterV.naturalWidth, posterV.naturalHeight); };
+    posterV.src = video.getAttribute("poster");
+  } else {
+    cartaEl.classList.add("senza-gl");     // piano B: si vede il video vero, che si taglia dal basso
+  }
+  function carica1(src, w, h) {
+    try { gv.bindTexture(gv.TEXTURE_2D, texV); gv.texImage2D(gv.TEXTURE_2D, 0, gv.RGB, gv.RGB, gv.UNSIGNED_BYTE, src); }
+    catch (err) { gv = null; cartaEl.classList.add("senza-gl"); return; }   // es. pagina aperta col doppio clic (file://)
+    gv.uniform2f(UV.u_vRes, w, h);
+    fonteV = fonteV || (src === video ? video : null);
+  }
+  function dimensionaVideo() {
+    telaV.width = Math.round(innerWidth * dpr);
+    telaV.height = Math.round(innerHeight * dpr);
+    if (gv) gv.viewport(0, 0, telaV.width, telaV.height);
+  }
+  dimensionaVideo();
+  var ultimoDisegnoV = -1;
+  function disegnaVideo(t, b, visibile) {
+    if (!gv) {
+      video.style.clipPath = b > 0 ? "inset(0 0 " + (b * 100).toFixed(2) + "% 0 round 10px)" : "";
+      return;
+    }
+    if (!visibile) { if (ultimoDisegnoV !== 0) { gv.clear(gv.COLOR_BUFFER_BIT); ultimoDisegnoV = 0; } return; }
+    ultimoDisegnoV = 1;
+    if (video.readyState >= 2 && !video.paused) carica1(video, video.videoWidth, video.videoHeight);
+    if (!gv) return;
+    gv.uniform2f(UV.u_res, telaV.width, telaV.height);
+    gv.uniform1f(UV.u_b, b);
+    gv.uniform1f(UV.u_m, 15 * dpr);
+    gv.uniform1f(UV.u_r, 10 * dpr);
+    gv.uniform1f(UV.u_t, t);
+    gv.drawArrays(gv.TRIANGLES, 0, 6);
+  }
+  // distanza dalla linea del fuoco del video in un punto dello schermo (0..1): > 0 ancora video, < 0 già carta
+  function bordoVideo(sx, sy, b) {
+    var rs = innerWidth / innerHeight, qx = sx * rs, qy = sy;
+    var r2 = fbmJ(qx * 3, qy * 3) * 0.65 + fbmJ(qx * 11 + 3.7, qy * 11 + 3.7) * 0.35;
+    return -(sy - (1.12 - b * 1.5) + (r2 - 0.5) * 0.45 * Math.min(1, b / 0.08));
+  }
+
   /* ---------- 4. Mouse: posizione morbida da -1 a 1 ---------- */
   var mira = { x: 0, y: 0 }, mouse = { x: 0, y: 0 }, forza = { v: 0 };
   window.addEventListener("pointermove", function (e) {
@@ -270,6 +380,7 @@
 
     var sc = scorri(t);
     battiAli(t, P);
+    disegnaVideo(t, sc.b2 || 0, sc.buco > 0 && (sc.b2 || 0) < 1);
 
     if (piatto) {
       piatto.style.opacity = sfondo.p;
@@ -295,7 +406,7 @@
     requestAnimationFrame(ciclo);
   }
 
-  window.addEventListener("resize", function () { adatta(); dimensionaTela(); });
+  window.addEventListener("resize", function () { adatta(); dimensionaTela(); dimensionaVideo(); ultimoDisegnoV = -1; if (!document.body.classList.contains("pronto")) posaLogo(); });
 
   /* ---------- 5b. LO SCROLL ----------
      P = quanti "schermi" hai scrollato (0 = inizio).
@@ -303,7 +414,8 @@
      1    → 1.25 si toccano il becco: un lampo di luce
      1.25 → 2.4  dal becco si apre un buco che brucia le nuvole: sotto c'è il video;
                   gli altri pezzi si allontanano e rimpiccioliscono, i colibrì volano verso di noi;
-                  titolo e menu si spostano a sinistra, la frase sparisce */
+                  titolo, frase e menu lasciano il riquadro per la testata in alto
+     2.1  → 3.0  il video a tutta pagina brucia dal basso verso l'alto e resta la carta */
   // Tre versioni del passaggio:
   //  - "film" (predefinita): la danza vera fatta con Artlist, 144 fotogrammi che lo scroll manda avanti e indietro
   //  - "giro": la danza calcolata dal codice (aggiungi ?giro all'indirizzo)
@@ -387,10 +499,10 @@
     "picchiello-verdino": { x: 495.68, y: 338.84, rot: 19.99, curva: [-60, -170], via: -1 },
     "picchietto-rosa":    { x: 904.88, y: 358.38, rot: -18.26, curva: [120, 90], via: 1 }
   };
-  var video = $("#video"), bacio = $("#bacio");
-  var frase = $(".frase"), menu = $(".menu"), lineeSvg = $("#linee"), fianco = $("#fianco");
-  // tutto ciò che passa dal bianco al verde quando la bruciatura lo raggiunge
-  var daTingere = Array.prototype.slice.call(document.querySelectorAll(".f-titolo, .fv, .f-nota")).concat([logo]);
+  var bacio = $("#bacio"), lineeSvg = $("#linee"), scopri = $("#scopri");
+  // tutto ciò che passa dal chiaro al verde quando il video brucia e lo scopre sulla carta
+  var daTingere = [$("#tFrase"), logo, hamburger];
+  var righeScopri = Array.prototype.slice.call(document.querySelectorAll(".sr"));
   var P = 0, Pprima = 0, scrollAttivo = false, videoParte = false;
   bacio.style.left = BACIO.x + "px"; bacio.style.top = BACIO.y + "px";
 
@@ -504,60 +616,123 @@
     bacio.style.opacity = (lampo * (1 - buco)).toFixed(3);
     bacio.style.transform = "translate(-50%,-50%) scale(" + (0.3 + lampo * 0.9 + buco * 2).toFixed(3) + ")";
 
-    // Passo 1 (frame "Homepage 2"): prima che la danza finisca, titolo e menu lasciano il centro
-    // una riga alla volta e ricompaiono nella colonna di sinistra. Non segue lo scroll passo passo:
-    // parte quando superi la soglia e torna indietro se risali.
-    if (!laterale && P > 0.3) vaiDiLato(true);
-    else if (laterale && P < 0.2) vaiDiLato(false);
+    // Passo 1 (frame "Homepage 2"): prima che la danza finisca, titolo, frase e menu lasciano il riquadro
+    // una riga alla volta; la frase piccola entra in alto a sinistra, l'hamburger si disegna in alto a destra
+    // e sotto si apre il menu a tendina. Parte quando superi la soglia e torna indietro se risali.
+    if (!inAlto && P > 0.3) vaiInAlto(true);
+    else if (inAlto && P < 0.2) vaiInAlto(false);
 
-    // Passo 2 (frame "Homepage 3"): le linee svaniscono mentre la carta si apre,
-    // testi e logo diventano verdi nel momento in cui la bruciatura li raggiunge
+    // Passo 2 (frame "Homepage 3"): le linee svaniscono mentre le nuvole bruciano e scoprono il video
     lineeSvg.style.opacity = (1 - dolce(tratto(0, 0.3, buco))).toFixed(3);
-    if (buco !== bucoPrima) {
-      bucoPrima = buco;
-      for (var q = 0; q < daTingere.length; q++) {
-        var el2 = daTingere[q], v = 0;
-        if (buco >= 1) v = 1;
-        else if (buco > 0) {
-          var rr = el2.getBoundingClientRect();
-          v = lim(-bordo((rr.left + rr.width / 2) / innerWidth, (rr.top + rr.height / 2) / innerHeight, buco, bx, by) / 0.03);
-        }
-        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(255 - 255 * v) + "," + Math.round(255 - 166 * v) + "," + Math.round(255 - 179 * v) + ")";
-      }
+    // quando arriva il video il menu si chiude da solo (si riapre con l'hamburger, sul fondo chiaro)
+    var suVideo = buco > 0.3;
+    testata.classList.toggle("su-fondo", suVideo);
+    if (suVideo && !eraSuVideo && aperta && apertaDaSola) apri(false, true);
+    if (!suVideo && eraSuVideo && !aperta && inAlto) apri(true, true);
+    eraSuVideo = suVideo;
+    // la frase sul video sale quando il video è tutto scoperto
+    var frasePronta = buco > 0.6;
+    if (frasePronta !== scopriFuori) {
+      scopriFuori = frasePronta;
+      gsap.to(".sr > span", frasePronta
+        ? { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }
+        : { yPercent: 110, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
     }
 
-    // il video nel rettangolo parte quando la carta comincia ad aprirsi
-    if (buco > 0 && !videoParte) { videoParte = true; var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
-    if (buco === 0 && videoParte) { videoParte = false; video.pause(); }
+    // Passo 3 (frame "Homepage 4"): scendendo ancora, il video brucia dal basso verso l'alto e resta la carta.
+    // La frase sul video sparisce quando il fuoco la raggiunge; frase piccola, logo e hamburger diventano verdi.
+    var b2 = inOut(tratto(2.1, 3.0, P));
+    if (b2 !== b2Prima) {
+      b2Prima = b2;
+      for (var q = 0; q < daTingere.length; q++) {
+        var el2 = daTingere[q], v = 0;
+        if (b2 >= 1) v = 1;
+        else if (b2 > 0) {
+          var rr = el2.getBoundingClientRect();
+          v = lim(-bordoVideo((rr.left + rr.width / 2) / innerWidth, (rr.top + rr.height / 2) / innerHeight, b2) / 0.03);
+        }
+        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(243 - 243 * v) + "," + Math.round(243 - 154 * v) + "," + Math.round(237 - 161 * v) + ")";
+      }
+      righeScopri.forEach(function (r) {
+        var rr = r.getBoundingClientRect();
+        var e = b2 <= 0 ? 1 : bordoVideo((rr.left + rr.width * 0.3) / innerWidth, (rr.top + rr.height / 2) / innerHeight, b2);
+        r.style.opacity = lim(e / 0.04).toFixed(3);
+      });
+    }
 
-    return { buco: buco, bx: bx, by: by };
+    // il video parte quando le nuvole cominciano a bruciare e si ferma quando è bruciato del tutto
+    var serveVideo = buco > 0 && b2 < 1;
+    if (serveVideo && !videoParte) { videoParte = true; var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    if (!serveVideo && videoParte) { videoParte = false; video.pause(); }
+
+    return { buco: buco, bx: bx, by: by, b2: b2 };
   }
 
-  // Il passaggio centro → sinistra, riga per riga (su = true) e ritorno (su = false)
-  var laterale = false, tlLato = null, bucoPrima = -1;
-  function vaiDiLato(su) {
-    laterale = su;
-    if (tlLato) tlLato.kill();
-    fianco.classList.toggle("attivo", su);
+  // Il passaggio riquadro → testata, riga per riga (su = true) e ritorno (su = false)
+  var inAlto = false, tlAlto = null, b2Prima = -1, eraSuVideo = false, scopriFuori = false;
+  function vaiInAlto(su) {
+    inAlto = su;
+    if (tlAlto) tlAlto.kill();
+    testata.classList.toggle("attiva", su);
     $("#riquadro").style.pointerEvents = su ? "none" : "";
-    var cornice = $("#linee .cornice"), tl = tlLato = gsap.timeline();
+    var cornice = $("#linee .cornice"), tl = tlAlto = gsap.timeline();
     if (su) {
-      tl.to(".tr > span", { yPercent: -120, duration: 0.6, ease: "power3.in", stagger: 0.045 }, 0)
-        .to(".riga > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.05 }, 0.12)
-        .to(".voce > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.045 }, 0.2)
+      tl.to(".tr > span", { yPercent: -120, duration: 0.6, ease: "power3.in", stagger: 0.06 }, 0)
+        .to(".riga > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.05 }, 0.1)
+        .to(".voce > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.045 }, 0.18)
         .to(cornice, { strokeDashoffset: cornice.dataset.lung, duration: 0.9, ease: "power2.inOut" }, 0.25)
-        .to(".f-titolo .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.6)
-        .to(".fv > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.72)
-        .add(function () { document.querySelectorAll(".fv .t").forEach(function (el, i) { mescola(el, 0.55, i * 0.06); }); }, 0.72)
-        .to(".f-nota .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 1.0);
+        // il logo fa un piccolo respiro mentre il resto cambia posto
+        .to("#logo .marchio", { scale: 0.94, duration: 0.45, ease: "power2.in" }, 0.2)
+        .to("#logo .marchio", { scale: 1, duration: 0.9, ease: "expo.out" }, 0.65)
+        .to(".t-frase .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.6)
+        .add(function () { document.querySelectorAll(".t-frase [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.1); }); }, 0.6)
+        .to(".hamburger line", { strokeDashoffset: 0, duration: 0.7, ease: "power3.inOut", stagger: 0.08 }, 0.65)
+        .add(function () { if (!eraSuVideo) apri(true, true); }, 0.8);
     } else {
-      tl.to(".f-nota .fr > span, .fv > span, .f-titolo .fr > span", { yPercent: 115, duration: 0.45, ease: "power3.in", stagger: { each: 0.03, from: "end" } }, 0)
+      apri(false, true);
+      tl.to(".t-frase .fr > span", { yPercent: 115, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
+        .to(".hamburger line", { strokeDashoffset: 22, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
         .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
-        .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.4)
+        .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
         .to(".riga > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.5)
         .to(".voce > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.58);
     }
   }
+
+  // Il menu a tendina: le voci scendono una alla volta (apri) o risalgono (chiudi)
+  var aperta = false, apertaDaSola = false, tlTendina = null;
+  function apri(si, daSola) {
+    if (si === aperta) return;
+    aperta = si; apertaDaSola = si && !!daSola;
+    testata.classList.toggle("aperta", si);
+    hamburger.setAttribute("aria-expanded", si ? "true" : "false");
+    hamburger.setAttribute("aria-label", si ? "Chiudi il menu" : "Apri il menu");
+    if (tlTendina) tlTendina.kill();
+    var tl = tlTendina = gsap.timeline();
+    if (si) {
+      tl.set(".tendina", { visibility: "visible" })
+        .fromTo(".tendina", { clipPath: "inset(0 0 100% 0 round 4px)" }, { clipPath: "inset(0 0 0% 0 round 4px)", duration: 0.7, ease: "expo.out" }, 0)
+        .to(".fv > span", { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.06 }, 0.05)
+        .add(function () { document.querySelectorAll(".fv .t").forEach(function (el, i) { mescola(el, 0.5, i * 0.06); }); }, 0.05)
+        .to(".t-nota .fr > span", { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.07 }, 0.3);
+    } else {
+      tl.to(".t-nota .fr > span, .fv > span", { yPercent: -115, duration: 0.4, ease: "power3.in", stagger: { each: 0.03, from: "end" } }, 0)
+        .to(".tendina", { clipPath: "inset(0 0 100% 0 round 4px)", duration: 0.5, ease: "power3.inOut" }, 0.2)
+        .set(".fv > span, .t-nota .fr > span", { yPercent: 115 })
+        .set(".tendina", { visibility: "hidden" });
+    }
+  }
+  hamburger.addEventListener("click", function () { apri(!aperta, false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && aperta) apri(false, false); });
+
+  // I collegamenti del menu non hanno ancora una pagina: per ora non fanno nulla.
+  // Il logo e la frase in alto riportano all'inizio.
+  document.querySelectorAll('a[href="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      if ((a === logo || a.id === "tFrase") && document.body.classList.contains("pronto")) window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
 
   /* ---------- 6. Testo che "si mescola": lettere a caso che si fermano una alla volta ---------- */
   var SEGNI = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz·/";
@@ -601,43 +776,48 @@
   });
 
   var principale = null;
+  // al caricamento il logo sta al centro dello schermo: quanto deve scendere dalla sua posizione in alto
+  function posaLogo() {
+    var r = logo.getBoundingClientRect();
+    gsap.set(logo, { y: innerHeight / 2 - (r.top - (gsap.getProperty(logo, "y") || 0)) - r.height / 2 });
+  }
   function reimposta() {
     if (principale) principale.kill();
-        sfondo.p = 0; sfondo.luce = 1; sfondo.zoom = 1.06; forza.v = 0;
+    sfondo.p = 0; sfondo.luce = 1; sfondo.zoom = 1.06; forza.v = 0;
     linee.forEach(function (l) { l.style.strokeDashoffset = l.dataset.lung; l.style.opacity = 1; });
     document.querySelectorAll("[data-mescola]").forEach(function (el) { if (el.dataset.testo) el.textContent = el.dataset.testo; });
     gsap.set(".tr > span", { opacity: 0, y: 0, yPercent: 0 });
-    laterale = false; bucoPrima = -1; if (tlLato) tlLato.kill();
-    fianco.classList.remove("attivo");
+    inAlto = false; b2Prima = -1; eraSuVideo = false; scopriFuori = false; if (tlAlto) tlAlto.kill();
+    aperta = false; apertaDaSola = false; if (tlTendina) tlTendina.kill();
+    testata.classList.remove("attiva", "aperta", "su-fondo");
+    gsap.set(".tendina", { visibility: "hidden" });
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 115 });
+    gsap.set(".sr > span", { y: 0, yPercent: 110 });
+    gsap.set(".hamburger line", { strokeDashoffset: 22 });
     daTingere.forEach(function (el) { el.style.color = ""; });
-    gsap.set(titolo, { y: centroTitolo() });
+    righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".riga > span, .voce > span", { y: 0, yPercent: 105 });
-    gsap.set(logo, { opacity: 1 }); gsap.set("#logo .marchio", { opacity: 0, y: -12 });
+    posaLogo();
+    gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
     PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 0 }); gsap.set(p.nodi.vola, { x: 0, y: 0, rotation: 0 }); });
     document.body.classList.remove("pronto");
   }
 
-  // quanto scendere il titolo per metterlo al centro del riquadro (come nel frame "Load")
-  function centroTitolo() {
-    return (420 - 24) / 2 - titolo.offsetHeight / 2;
-  }
-
+  // Caricamento (frame "Load"): le linee si disegnano e al centro compare il logo
   function parte1() {
     var tl = gsap.timeline();
     var cerchi = linee.filter(function (l) { return l.closest(".cerchi"); });
     var rette = linee.filter(function (l) { return l.closest(".rette"); });
-    var cornice = $("#linee .cornice");
     tl.to(rette, { strokeDashoffset: 0, duration: 1.5, ease: "power3.inOut", stagger: 0.07 }, 0.15)
       .to(cerchi, { strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut", stagger: { each: 0.06, from: "center" } }, 0.35)
-      .to(cornice, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 0.7)
-      .add(function () { document.querySelectorAll(".tr > span").forEach(function (el, i) { mescola(el, 0.6, i * 0.11); }); }, 1.05)
-      .to({}, { duration: 0.2 }, 2.0);
+      .to("#logo .marchio", { opacity: 1, y: 0, clipPath: "inset(0 0% 0 0)", duration: 1.3, ease: "expo.out" }, 1.0)
+      .to({}, { duration: 0.35 }, 2.0);
     return tl;
   }
 
   function parte2() {
     var tl = gsap.timeline({ onComplete: function () { document.body.classList.add("pronto"); fluttua(); } });
+    var cornice = $("#linee .cornice");
 
     // lo sfondo si accende dal centro
     tl.to(sfondo, { p: 1, duration: 2.4, ease: "power2.inOut" }, 0)
@@ -671,14 +851,15 @@
       tl.set(p.nodi.ent, { clearProps: "filter" }, quando + 2.7);
     });
 
-    // titolo sale, frase e menu, logo
-    tl.to(titolo, { y: 0, duration: 1.4, ease: "expo.inOut" }, 1.3)
+    // il logo sale in alto, il riquadro si disegna e dentro compaiono titolo, frase e menu
+    tl.to(logo, { y: 0, duration: 1.5, ease: "expo.inOut" }, 0.9)
+      .to(cornice, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 1.5)
+      .add(function () { document.querySelectorAll(".tr > span").forEach(function (el, i) { mescola(el, 0.7, i * 0.15); }); }, 1.9)
       .to(".riga > span", { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 }, 2.3)
       .to(".voce > span", { yPercent: 0, duration: 1.0, ease: "expo.out", stagger: 0.06 }, 2.45)
       .add(function () {
         document.querySelectorAll(".voce [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.06); });
-      }, 2.45)
-      .to("#logo .marchio", { opacity: 1, y: 0, duration: 1.4, ease: "power3.out" }, 2.2);
+      }, 2.45);
     return tl;
   }
 
@@ -699,9 +880,10 @@
       tutto.then(function () {
         sfondo.p = 1; sfondo.luce = 0; sfondo.zoom = 1; forza.v = 0.4;
         linee.forEach(function (l) { l.style.strokeDashoffset = 0; });
-        gsap.set(titolo, { y: 0 });
+        gsap.set(logo, { y: 0 });
         PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 1 }); });
-        gsap.set(".tr > span, #logo .marchio", { opacity: 1 });
+        gsap.set(".tr > span", { opacity: 1 });
+        gsap.set("#logo .marchio", { opacity: 1, y: 0, clipPath: "none" });
         gsap.set(".riga > span, .voce > span", { y: 0, yPercent: 0 });
         document.body.classList.add("pronto");
       });
