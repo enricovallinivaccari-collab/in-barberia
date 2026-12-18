@@ -51,7 +51,7 @@
 .ap.visto { opacity: 1; transform: none; }
 
 /* ---------- 1 · Manifesto: le parole si accendono una alla volta ---------- */
-.p-manifesto { padding: calc(220px * var(--k)) 0 calc(40px * var(--k)); }
+.p-manifesto { padding: calc(90px * var(--k)) 0 calc(40px * var(--k)); }   /* subito sotto la frase sul video */
 .testone { font-weight: 300; font-size: calc(64px * var(--k)); line-height: 1.04; letter-spacing: -.025em; text-indent: 3.2em; }
 .testone em { font-style: italic; font-weight: 400; }
 .testone .w { opacity: .14; transition: opacity .25s linear; }
