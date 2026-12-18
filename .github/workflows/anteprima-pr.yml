@@ -1,0 +1,26 @@
+# Anteprima delle PR: per ogni PR aperta pubblica una copia del sito in
+# enricovallinivaccari-collab.github.io/in-barberia/pr-preview/pr-NUMERO/
+# e la cancella quando la PR viene unita o chiusa. Lascia il link come commento nella PR.
+name: Anteprima PR
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: anteprima-${{ github.ref }}
+
+jobs:
+  anteprima:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: .
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          action: auto

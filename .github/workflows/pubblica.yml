@@ -1,0 +1,26 @@
+# Pubblica il sito: ogni volta che la main cambia, copia i file nel ramo gh-pages
+# (quello che GitHub Pages mostra su enricovallinivaccari-collab.github.io/in-barberia/).
+# La cartella pr-preview/ non viene toccata: lì stanno le anteprime delle PR.
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: pubblica-sito
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: .
+          branch: gh-pages
+          clean-exclude: pr-preview
+          force: false
