@@ -165,3 +165,8 @@ body.pronto .rivedi { opacity: 1; }
   .ent, .tr > span { opacity: 1 !important; }
   .riga > span, .voce > span, .sr > span { transform: none !important; }
 }
+
+/* Scroll morbido (Lenis): regole richieste dalla libreria */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }

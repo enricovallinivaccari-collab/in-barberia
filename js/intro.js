@@ -11,6 +11,14 @@
   var W = 1440, H = 810;
   var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Scroll morbido (Lenis): la pagina non scatta alla rotellina ma scivola e rallenta piano.
+     lerp = quanto in fretta raggiunge il punto voluto (più basso = più lento e "romantico"). */
+  var lenis = (!calmo && window.Lenis) ? new Lenis({ lerp: 0.06, wheelMultiplier: 0.8, touchMultiplier: 1.1 }) : null;
+  if (lenis) {
+    lenis.stop();                                   // durante l'intro non si scorre
+    (function giraLenis(t) { lenis.raf(t); requestAnimationFrame(giraLenis); })(performance.now());
+  }
+
   /* ------------------------------------------------------------------
      PEZZI: [nome, centro x, centro y, larghezza, altezza, rotazione,
              profondità (0 lontano, 1.4 vicinissimo), tipo]
@@ -512,7 +520,7 @@
   function scorri(t) {
     var pronto = document.body.classList.contains("pronto");
     var meta = pronto ? scrollY / innerHeight : 0;
-    P += (meta - P) * 0.085;
+    P += (meta - P) * (lenis ? 0.14 : 0.085);   // con lo scroll morbido serve meno ritardo qui
     if (Math.abs(meta - P) < 0.0005) P = meta;
     var vel = Math.abs(P - Pprima); Pprima = P;
 
@@ -731,8 +739,8 @@
     a.addEventListener("click", function (e) {
       e.preventDefault();
       if ((a === logo || a.id === "tFrase") && document.body.classList.contains("pronto")) {
-        salto = Date.now() + 2500;           // durante il ritorno all'inizio la fermata sul video non scatta
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        salto = Date.now() + 3000;           // durante il ritorno all'inizio la fermata sul video non scatta
+        if (lenis) lenis.scrollTo(0, { duration: 2.4 }); else window.scrollTo({ top: 0, behavior: "smooth" });
       }
     });
   });
@@ -743,13 +751,18 @@
      la fa proseguire. Vale scendendo e risalendo. */
   var FERMATA = 2.0, bloccato = false, ultimoGesto = 0, yPrima = 0, salto = 0;
   function quotaFermata() { return Math.round(FERMATA * innerHeight); }
+  function vaiA(y) {
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+    else window.scrollTo({ top: y, behavior: "instant" });
+  }
   window.addEventListener("scroll", function () {
     var y = scrollY, f = quotaFermata();
-    if (bloccato) { if (y !== f) window.scrollTo({ top: f, behavior: "instant" }); }
+    if (bloccato) { if (Math.abs(y - f) > 1) vaiA(f); }
     else if (Date.now() > salto && document.body.classList.contains("pronto") &&
              ((yPrima < f && y > f) || (yPrima > f && y < f))) {
       bloccato = true; ultimoGesto = performance.now();
-      window.scrollTo({ top: f, behavior: "instant" });
+      vaiA(f);
+      if (lenis) lenis.stop();
       y = f;
     }
     yPrima = y;
@@ -762,7 +775,7 @@
   window.addEventListener("wheel", gesto, { passive: false });
   window.addEventListener("touchmove", gesto, { passive: false });
   (function sblocca() {
-    if (bloccato && performance.now() - ultimoGesto > 500) bloccato = false;
+    if (bloccato && performance.now() - ultimoGesto > 500) { bloccato = false; if (lenis) lenis.start(); }
     requestAnimationFrame(sblocca);
   })();
 
@@ -833,6 +846,7 @@
     gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
     PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 0 }); gsap.set(p.nodi.vola, { x: 0, y: 0, rotation: 0 }); });
     document.body.classList.remove("pronto");
+    if (lenis) lenis.stop();
   }
 
   // Caricamento (frame "Load"): le linee si disegnano e al centro compare il logo
@@ -848,7 +862,7 @@
   }
 
   function parte2() {
-    var tl = gsap.timeline({ onComplete: function () { document.body.classList.add("pronto"); fluttua(); } });
+    var tl = gsap.timeline({ onComplete: function () { document.body.classList.add("pronto"); if (lenis) lenis.start(); fluttua(); } });
     var cornice = $("#linee .cornice");
 
     // lo sfondo si accende dal centro
@@ -928,7 +942,8 @@
 
   $("#rivedi").addEventListener("click", function () {
     gsap.globalTimeline.clear();
-    window.scrollTo(0, 0); P = 0;
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); else window.scrollTo(0, 0);
+    P = 0;
     avvia();
   });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
