@@ -174,21 +174,17 @@
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
     "  float fr=u_buco*(length(vec2(rs,1.))+.5);",
     "  float eb=dh-fr+(r2-.5)*.5*smoothstep(0.,.1,u_buco);",
-    // bordo di FUOCO: fiamme che salgono e tremano, filo di brace, fascia carbonizzata, faville che volano su
+    // bordo di NUVOLA: niente fuoco, l'immagine si dissolve in una nebbia morbida e luminosa che si muove piano
     "  float tm=u_t;",
-    "  float tremo=.6+.4*n(q*30.+vec2(tm*3.,-tm*5.));",
-    "  float bruno=1.-smoothstep(.02,.18,eb);",
-    "  float carbone=1.-smoothstep(0.,.045,eb);",
-    "  float brace=exp(-max(eb,0.)*180.)*step(0.,eb);",
-    "  float fl=fbm(vec2(q.x*8.,q.y*4.+tm*1.7))*.7+n(vec2(q.x*22.,q.y*10.+tm*3.2))*.3;",
-    "  float alt=.035+.09*fl;",
-    "  float fiamma=pow(clamp(1.-eb/alt,0.,1.),1.6)*smoothstep(.38,.62,fl)*step(0.,eb);",
-    "  float faville=smoothstep(.965,1.,n(fc*.22+vec2(tm*7.,tm*90.)))*exp(-max(eb,0.)*14.)*step(.01,eb);",
-    "  vec3 colF=mix(vec3(.85,.16,.02),vec3(1.,.78,.32),fiamma*fiamma);",
-    "  o=mix(o,o*vec3(.62,.40,.24),bruno*.6);",
-    "  o=mix(o,vec3(.075,.045,.03),carbone*.92*(1.-fiamma));",
-    "  o+=vec3(1.,.42,.08)*brace*1.6*tremo+colF*fiamma*1.4*tremo+vec3(1.,.6,.2)*faville*1.5;",
-    "  alfa=smoothstep(0.,.004,eb);",
+    "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
+    "  float en=eb+(nb-.5)*.22;",
+    "  float vis=smoothstep(.0,.16,en);",
+    "  float nebbia=exp(-abs(en-.03)*9.)*(.55+.45*nb);",
+    "  vec3 lat=vec3(.97,.96,.93);",
+    "  float a=1.*vis, g=clamp(nebbia*.85,0.,1.)*(1.-vis*.6), aa=a+g*(1.-a);",
+    "  o=mix(o,lat,clamp(nebbia*.55*vis,0.,1.));",
+    "  o=(o*a+lat*g*(1.-a))/max(aa,.001);",
+    "  alfa=aa;",
     " }",
     " gl_FragColor=vec4(o,alfa);",
     "}"
@@ -253,7 +249,7 @@
 
   /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
      Una seconda tela WebGL disegna il video dentro il riquadro con margine 15 px e angoli di 10 px.
-     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di fuoco
+     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di nuvola
      delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
   var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
   var gv = telaV.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
@@ -283,21 +279,17 @@
     "  float linea=1.12-u_b*1.5;",
     "  float eb=sc.y-linea+(r2-.5)*.2*smoothstep(0.,.08,u_b);",
     "  eb=-eb;",
-    // bordo di FUOCO: fiamme che salgono e tremano, filo di brace, fascia carbonizzata, faville che volano su
+    // bordo di NUVOLA: niente fuoco, l'immagine si dissolve in una nebbia morbida e luminosa che si muove piano
     "  float tm=u_t;",
-    "  float tremo=.6+.4*n(q*30.+vec2(tm*3.,-tm*5.));",
-    "  float bruno=1.-smoothstep(.02,.18,eb);",
-    "  float carbone=1.-smoothstep(0.,.045,eb);",
-    "  float brace=exp(-max(eb,0.)*180.)*step(0.,eb);",
-    "  float fl=fbm(vec2(q.x*8.,q.y*4.+tm*1.7))*.7+n(vec2(q.x*22.,q.y*10.+tm*3.2))*.3;",
-    "  float alt=.035+.09*fl;",
-    "  float fiamma=pow(clamp(1.-eb/alt,0.,1.),1.6)*smoothstep(.38,.62,fl)*step(0.,eb);",
-    "  float faville=smoothstep(.965,1.,n(fc*.22+vec2(tm*7.,tm*90.)))*exp(-max(eb,0.)*14.)*step(.01,eb);",
-    "  vec3 colF=mix(vec3(.85,.16,.02),vec3(1.,.78,.32),fiamma*fiamma);",
-    "  o=mix(o,o*vec3(.62,.40,.24),bruno*.6);",
-    "  o=mix(o,vec3(.075,.045,.03),carbone*.92*(1.-fiamma));",
-    "  o+=vec3(1.,.42,.08)*brace*1.6*tremo+colF*fiamma*1.4*tremo+vec3(1.,.6,.2)*faville*1.5;",
-    "  alfa=dentro*smoothstep(0.,.004,eb);",
+    "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
+    "  float en=eb+(nb-.5)*.22;",
+    "  float vis=smoothstep(.0,.16,en);",
+    "  float nebbia=exp(-max(.08-en,0.)*32.)*exp(-max(en-.08,0.)*10.)*(.55+.45*nb);",
+    "  vec3 lat=vec3(.97,.96,.93);",
+    "  float a=dentro*vis, g=clamp(nebbia*.85,0.,1.)*(1.-vis*.6), aa=a+g*(1.-a);",
+    "  o=mix(o,lat,clamp(nebbia*.55*vis,0.,1.));",
+    "  o=(o*a+lat*g*(1.-a))/max(aa,.001);",
+    "  alfa=aa;",
     " }",
     " gl_FragColor=vec4(o,alfa);",
     "}"
@@ -524,10 +516,10 @@
       var sx = (r.left + (i + 0.5) / GW * r.width) / W, sy = (r.top + (j + 0.5) / GH * r.height) / H;
       var eb = bordo(sx, sy, buco, bx, by);
       var k = (j * GW + i) * 4;
-      var vivo = eb <= 0 ? 0 : eb >= 0.03 ? 1 : (eb / 0.03) * (eb / 0.03) * (3 - 2 * eb / 0.03);
+      var vivo = eb <= 0 ? 0 : eb >= 0.12 ? 1 : (eb / 0.12) * (eb / 0.12) * (3 - 2 * eb / 0.12);
       mdat.data[k + 3] = vivo * 255;
-      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.06);
-      tdat.data[k] = 18; tdat.data[k + 1] = 11; tdat.data[k + 2] = 7; tdat.data[k + 3] = carbone * 230;   // bordo carbonizzato
+      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.14);
+      tdat.data[k] = 247; tdat.data[k + 1] = 245; tdat.data[k + 2] = 237; tdat.data[k + 3] = carbone * 150;   // velo di nebbia sul bordo
     }
     mctx.putImageData(mdat, 0, 0); tctx.putImageData(tdat, 0, 0);
     var c = film.ctx;
