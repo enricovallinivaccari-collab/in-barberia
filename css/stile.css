@@ -75,8 +75,8 @@ a { color: inherit; text-decoration: none; }
 .linee { position: absolute; inset: 0; z-index: 4; width: 1440px; height: 810px; overflow: visible; pointer-events: none; }
 .linee circle, .linee ellipse, .linee line, .linee rect {
   fill: none;
-  stroke: rgba(255, 255, 255, .42);
-  stroke-width: .7;
+  stroke: rgba(255, 255, 255, .15);           /* come Shopify Editions: bianco al 15% */
+  stroke-width: calc(.4px / var(--s, 1));     /* 0,4 px veri su ogni schermo, anche quando il palco si ingrandisce */
 }
 .linee .cornice { stroke: var(--chiaro); stroke-width: 1; }
 

@@ -823,7 +823,6 @@
     tl.to(sfondo, { p: 1, duration: 2.4, ease: "power2.inOut" }, 0)
       .to(sfondo, { zoom: 1.0, duration: 4, ease: "power2.out" }, 0)
       .to(sfondo, { luce: 0, duration: 0.8, ease: "power1.out" }, 2.1)
-      .to(linee.filter(function (l) { return !l.classList.contains("cornice"); }), { opacity: 0.6, duration: 1.5 }, 0.4)
       .to(forza, { v: 1, duration: 3, ease: "power2.inOut" }, 1.2);
 
     // fiori e uccelli
