@@ -658,7 +658,7 @@
     var hs = innerHeight, pt = paginaEl ? paginaEl.getBoundingClientRect().top : 9e9;
     var b2 = Math.max(0, Math.min(1, (1.12 - (pt / hs - 0.09)) / 1.5));
     var fondoScopri = hs - 37 * Math.max(0.8, Math.min(1.6, innerWidth / W));
-    scopri.style.transform = "translateY(" + Math.min(0, pt - 0.17 * hs - fondoScopri).toFixed(1) + "px)";
+    scopri.style.transform = "translateY(" + Math.min(0, pt - 0.21 * hs - fondoScopri).toFixed(1) + "px)";
     if (b2 !== b2Prima) {
       b2Prima = b2;
       for (var q = 0; q < daTingere.length; q++) {
