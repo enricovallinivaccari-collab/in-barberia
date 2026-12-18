@@ -274,7 +274,7 @@
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
     // la linea del fuoco sale dal fondo dello schermo fino a sopra il bordo alto
     "  float linea=1.12-u_b*1.5;",
-    "  float eb=sc.y-linea+(r2-.5)*.45*smoothstep(0.,.08,u_b);",
+    "  float eb=sc.y-linea+(r2-.5)*.2*smoothstep(0.,.08,u_b);",
     "  eb=-eb;",
     // bordo "stellare", come l'apertura iniziale: alone color crema e scintille che si accendono e spengono
     "  float vivo=smoothstep(0.,.03,eb);",
@@ -351,7 +351,7 @@
   function bordoVideo(sx, sy, b) {
     var rs = innerWidth / innerHeight, qx = sx * rs, qy = sy;
     var r2 = fbmJ(qx * 3, qy * 3) * 0.65 + fbmJ(qx * 11 + 3.7, qy * 11 + 3.7) * 0.35;
-    return -(sy - (1.12 - b * 1.5) + (r2 - 0.5) * 0.45 * Math.min(1, b / 0.08));
+    return -(sy - (1.12 - b * 1.5) + (r2 - 0.5) * 0.2 * Math.min(1, b / 0.08));
   }
 
   /* ---------- 4. Mouse: posizione morbida da -1 a 1 ---------- */
@@ -669,8 +669,13 @@
     }
 
     // Passo 3 (frame "Homepage 4"): scendendo ancora, il video brucia dal basso verso l'alto e resta la carta.
-    // La frase sul video sparisce quando il fuoco la raggiunge; frase piccola, logo e hamburger diventano verdi.
-    var b2 = inOut(tratto(2.1, 3.0, P));
+    // Il fuoco segue il bordo della pagina color carta che sale (come Shopify, sezione Sidekick): la linea del
+    // fuoco sta poco sopra il bordo, la frase sul video sale appena sopra il fuoco e subito sotto arriva il testo
+    // della pagina, senza buchi. Frase piccola, logo e hamburger diventano verdi quando il fuoco li raggiunge.
+    var hs = innerHeight, pt = paginaEl ? paginaEl.getBoundingClientRect().top : 9e9;
+    var b2 = Math.max(0, Math.min(1, (1.12 - (pt / hs - 0.09)) / 1.5));
+    var fondoScopri = hs - 37 * Math.max(0.8, Math.min(1.6, innerWidth / W));
+    scopri.style.transform = "translateY(" + Math.min(0, pt - 0.21 * hs - fondoScopri).toFixed(1) + "px)";
     if (b2 !== b2Prima) {
       b2Prima = b2;
       for (var q = 0; q < daTingere.length; q++) {
@@ -682,11 +687,6 @@
         }
         el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(243 - 243 * v) + "," + Math.round(243 - 154 * v) + "," + Math.round(237 - 161 * v) + ")";
       }
-      righeScopri.forEach(function (r) {
-        var rr = r.getBoundingClientRect();
-        var e = b2 <= 0 ? 1 : bordoVideo((rr.left + rr.width * 0.3) / innerWidth, (rr.top + rr.height / 2) / innerHeight, b2);
-        r.style.opacity = lim(e / 0.04).toFixed(3);
-      });
     }
 
     // il video parte quando le nuvole cominciano a bruciare e si ferma quando è bruciato del tutto
