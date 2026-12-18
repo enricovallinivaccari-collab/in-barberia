@@ -160,12 +160,12 @@
     " float e=fronte-d-(rumore-.5)*.6;",
     // apertura a NUVOLA (come le altre transizioni): bordo largo e morbido, nebbia chiara che si muove piano
     " float nbA=fbm(s*vec2(rs,1.)*2.2+vec2(u_t*.04,-u_t*.03))*.65+fbm(s*vec2(rs,1.)*6.+vec2(-u_t*.06,u_t*.05))*.35;",
-    " float eA=e+(nbA-.5)*.22;",
-    " float vis=smoothstep(0.,.16,eA);",
-    " float nebbiaA=exp(-abs(eA-.03)*9.)*(.55+.45*nbA)*u_luce*smoothstep(0.,.08,u_p);",
+    " float eA=e+(nbA-.5)*.14;",
+    " float vis=smoothstep(0.,.07,eA);",
+    " float nebbiaA=exp(-abs(eA-.025)*22.)*smoothstep(.3,.7,nbA)*u_luce*smoothstep(0.,.08,u_p);",
     " vec3 fondo=vec3(.216,.227,.212);",
     " vec3 o=mix(fondo,col,vis);",
-    " o=mix(o,vec3(.97,.96,.93),clamp(nebbiaA*.6,0.,1.));",
+    " o=mix(o,vec3(1.),clamp(nebbiaA*.92,0.,1.));",
     // il buco: si apre dal punto del bacio, con lo stesso bordo di scintille
     " float alfa=1.;",
     " if(u_buco>0.){",
