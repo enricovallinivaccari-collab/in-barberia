@@ -440,29 +440,46 @@
   /* La danza di Artlist: il video copre tutto il frame 1440 x 810 e parte esattamente dalla posa della home */
   var film = { n: 144, foto: [], pronto: false, tela: null, ctx: null, ultimo: -1, giu: null };
   if (FILM) {
-    var caricati = 0;
-    for (var fi = 0; fi < film.n; fi++) {
+    /* Carico le 144 foto in ordine. La danza parte appena c'è la prima foto:
+       se una foto non è ancora arrivata (o il browser la scarta), si disegna la più vicina già pronta.
+       Prima bastava UNA foto non decodificata per lasciare gli uccellini senza danza. */
+    var preparaTela = function () {
+      if (film.tela) return;
+      film.giu = document.createElement("div");        // livello con la sua parallasse
+      film.giu.style.cssText = "position:absolute;inset:0;z-index:40;pointer-events:none;will-change:transform";
+      film.tela = document.createElement("canvas");
+      film.tela.width = 1440; film.tela.height = 810;
+      film.tela.style.cssText = "position:absolute;left:0;top:0;width:1440px;height:810px;opacity:0;transform-origin:" + BACIO.x + "px " + BACIO.y + "px";
+      film.ctx = film.tela.getContext("2d");
+      film.giu.appendChild(film.tela);
+      contenitore.appendChild(film.giu);
+      livelli.push({ el: film.giu, prof: 0.75, x: 0, y: 0 });
+      film.pronto = true;
+    };
+    film.ok = [];
+    var caricaFoto = function (i, tentativo) {
       var fim = new Image();
-      fim.src = "img/danza-v3/" + String(fi).padStart(3, "0") + ".webp";
-      film.foto.push(fim);
-      (fim.decode ? fim.decode() : Promise.resolve()).then(function () {
-        if (++caricati === film.n) {
-          film.giu = document.createElement("div");        // livello con la sua parallasse
-          film.giu.style.cssText = "position:absolute;inset:0;z-index:40;pointer-events:none;will-change:transform";
-          film.tela = document.createElement("canvas");
-          film.tela.width = 1440; film.tela.height = 810;
-          film.tela.style.cssText = "position:absolute;left:0;top:0;width:1440px;height:810px;opacity:0;transform-origin:" + BACIO.x + "px " + BACIO.y + "px";
-          film.ctx = film.tela.getContext("2d");
-          film.giu.appendChild(film.tela);
-          contenitore.appendChild(film.giu);
-          livelli.push({ el: film.giu, prof: 0.75, x: 0, y: 0 });
-          film.pronto = true;
-        }
-      }, function () {});
+      fim.decoding = "async";
+      fim.onload = function () {
+        var fatto = function () { film.ok[i] = true; film.ultimo = -1; if (i === 0) preparaTela(); };
+        if (fim.decode) fim.decode().then(fatto, fatto); else fatto();
+      };
+      fim.onerror = function () { if (tentativo < 3) setTimeout(function () { caricaFoto(i, tentativo + 1); }, 800 * (tentativo + 1)); };
+      fim.src = "img/danza-v3/" + String(i).padStart(3, "0") + ".webp" + (tentativo ? "?r=" + tentativo : "");
+      film.foto[i] = fim;
+    };
+    for (var fi = 0; fi < film.n; fi++) caricaFoto(fi, 0);
+  }
+  function fotoVicina(f) {
+    for (var d = 0; d < film.n; d++) {
+      if (f - d >= 0 && film.ok[f - d]) return f - d;
+      if (f + d < film.n && film.ok[f + d]) return f + d;
     }
+    return -1;
   }
   function disegnaFilm(f) {
-    if (f === film.ultimo) return;
+    f = fotoVicina(f);
+    if (f < 0 || f === film.ultimo) return;
     film.ctx.clearRect(0, 0, 1440, 810);
     film.ctx.drawImage(film.foto[f], 0, 0);
     film.ultimo = f;
