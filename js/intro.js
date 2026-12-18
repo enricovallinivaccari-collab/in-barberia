@@ -174,21 +174,23 @@
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
     "  float fr=u_buco*(length(vec2(rs,1.))+.5);",
     "  float eb=dh-fr+(r2-.5)*.5*smoothstep(0.,.1,u_buco);",
-    // bordo di FUOCO: fiamme che salgono e tremano, filo di brace, fascia carbonizzata, faville che volano su
+    // bordo di CARTA BRUCIATA, artigianale ed elegante: alone seppia che sfuma, fascia bruna,
+    // orlo nero sottile e irregolare, un filo di brace appena acceso che respira piano. Niente fiamme.
     "  float tm=u_t;",
-    "  float tremo=.6+.4*n(q*30.+vec2(tm*3.,-tm*5.));",
-    "  float bruno=1.-smoothstep(.02,.18,eb);",
-    "  float carbone=1.-smoothstep(0.,.045,eb);",
-    "  float brace=exp(-max(eb,0.)*180.)*step(0.,eb);",
-    "  float fl=fbm(vec2(q.x*8.,q.y*4.+tm*1.7))*.7+n(vec2(q.x*22.,q.y*10.+tm*3.2))*.3;",
-    "  float alt=.035+.09*fl;",
-    "  float fiamma=pow(clamp(1.-eb/alt,0.,1.),1.6)*smoothstep(.38,.62,fl)*step(0.,eb);",
-    "  float faville=smoothstep(.965,1.,n(fc*.22+vec2(tm*7.,tm*90.)))*exp(-max(eb,0.)*14.)*step(.01,eb);",
-    "  vec3 colF=mix(vec3(.85,.16,.02),vec3(1.,.78,.32),fiamma*fiamma);",
-    "  o=mix(o,o*vec3(.62,.40,.24),bruno*.6);",
-    "  o=mix(o,vec3(.075,.045,.03),carbone*.92*(1.-fiamma));",
-    "  o+=vec3(1.,.42,.08)*brace*1.6*tremo+colF*fiamma*1.4*tremo+vec3(1.,.6,.2)*faville*1.5;",
-    "  alfa=smoothstep(0.,.004,eb);",
+    "  float fibra=n(q*vec2(90.,60.))*.5+n(q*vec2(26.,40.))*.5;",
+    "  float ebf=eb+(fibra-.5)*.006;",
+    "  float seppia=1.-smoothstep(.0,.13,ebf);",
+    "  float bruno=1.-smoothstep(.0,.035,ebf);",
+    "  float nero=1.-smoothstep(.0,.009,ebf);",
+    "  float respiro=.75+.25*n(q*6.+vec2(tm*.35,-tm*.25));",
+    "  float brace=exp(-max(ebf,0.)*520.)*step(0.,ebf)*respiro;",
+    "  float lum=dot(o,vec3(.299,.587,.114));",
+    "  o=mix(o,vec3(lum)*vec3(1.08,.9,.68),seppia*.45);",
+    "  o=mix(o,o*vec3(.55,.36,.2),seppia*seppia*.5);",
+    "  o=mix(o,vec3(.2,.12,.07),bruno*.75);",
+    "  o=mix(o,vec3(.06,.04,.03),nero*.95);",
+    "  o+=vec3(.95,.45,.16)*brace*.55;",
+    "  alfa=smoothstep(0.,.0025,ebf);",
     " }",
     " gl_FragColor=vec4(o,alfa);",
     "}"
@@ -253,7 +255,7 @@
 
   /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
      Una seconda tela WebGL disegna il video dentro il riquadro con margine 15 px e angoli di 10 px.
-     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di fuoco
+     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di carta bruciata
      delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
   var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
   var gv = telaV.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
@@ -283,21 +285,23 @@
     "  float linea=1.12-u_b*1.5;",
     "  float eb=sc.y-linea+(r2-.5)*.2*smoothstep(0.,.08,u_b);",
     "  eb=-eb;",
-    // bordo di FUOCO: fiamme che salgono e tremano, filo di brace, fascia carbonizzata, faville che volano su
+    // bordo di CARTA BRUCIATA, artigianale ed elegante: alone seppia che sfuma, fascia bruna,
+    // orlo nero sottile e irregolare, un filo di brace appena acceso che respira piano. Niente fiamme.
     "  float tm=u_t;",
-    "  float tremo=.6+.4*n(q*30.+vec2(tm*3.,-tm*5.));",
-    "  float bruno=1.-smoothstep(.02,.18,eb);",
-    "  float carbone=1.-smoothstep(0.,.045,eb);",
-    "  float brace=exp(-max(eb,0.)*180.)*step(0.,eb);",
-    "  float fl=fbm(vec2(q.x*8.,q.y*4.+tm*1.7))*.7+n(vec2(q.x*22.,q.y*10.+tm*3.2))*.3;",
-    "  float alt=.035+.09*fl;",
-    "  float fiamma=pow(clamp(1.-eb/alt,0.,1.),1.6)*smoothstep(.38,.62,fl)*step(0.,eb);",
-    "  float faville=smoothstep(.965,1.,n(fc*.22+vec2(tm*7.,tm*90.)))*exp(-max(eb,0.)*14.)*step(.01,eb);",
-    "  vec3 colF=mix(vec3(.85,.16,.02),vec3(1.,.78,.32),fiamma*fiamma);",
-    "  o=mix(o,o*vec3(.62,.40,.24),bruno*.6);",
-    "  o=mix(o,vec3(.075,.045,.03),carbone*.92*(1.-fiamma));",
-    "  o+=vec3(1.,.42,.08)*brace*1.6*tremo+colF*fiamma*1.4*tremo+vec3(1.,.6,.2)*faville*1.5;",
-    "  alfa=dentro*smoothstep(0.,.004,eb);",
+    "  float fibra=n(q*vec2(90.,60.))*.5+n(q*vec2(26.,40.))*.5;",
+    "  float ebf=eb+(fibra-.5)*.006;",
+    "  float seppia=1.-smoothstep(.0,.13,ebf);",
+    "  float bruno=1.-smoothstep(.0,.035,ebf);",
+    "  float nero=1.-smoothstep(.0,.009,ebf);",
+    "  float respiro=.75+.25*n(q*6.+vec2(tm*.35,-tm*.25));",
+    "  float brace=exp(-max(ebf,0.)*520.)*step(0.,ebf)*respiro;",
+    "  float lum=dot(o,vec3(.299,.587,.114));",
+    "  o=mix(o,vec3(lum)*vec3(1.08,.9,.68),seppia*.45);",
+    "  o=mix(o,o*vec3(.55,.36,.2),seppia*seppia*.5);",
+    "  o=mix(o,vec3(.2,.12,.07),bruno*.75);",
+    "  o=mix(o,vec3(.06,.04,.03),nero*.95);",
+    "  o+=vec3(.95,.45,.16)*brace*.55;",
+    "  alfa=dentro*smoothstep(0.,.0025,ebf);",
     " }",
     " gl_FragColor=vec4(o,alfa);",
     "}"
