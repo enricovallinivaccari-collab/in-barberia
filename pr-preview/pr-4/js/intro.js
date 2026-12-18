@@ -709,13 +709,15 @@
     var tl = tlTendina = gsap.timeline();
     if (si) {
       tl.set(".tendina", { visibility: "visible" })
-        .fromTo(".tendina", { clipPath: "inset(0 0 100% 0 round 4px)" }, { clipPath: "inset(0 0 0% 0 round 4px)", duration: 0.7, ease: "expo.out" }, 0)
+        .fromTo(".tendina", { clipPath: "inset(0% 0% 100% 0%)", opacity: 0, y: -8 },
+          { clipPath: "inset(0% 0% 0% 0%)", opacity: 1, y: 0, duration: 0.8, ease: "expo.out" }, 0)
         .to(".fv > span", { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.06 }, 0.05)
         .add(function () { document.querySelectorAll(".fv .t").forEach(function (el, i) { mescola(el, 0.5, i * 0.06); }); }, 0.05)
         .to(".t-nota .fr > span", { yPercent: 0, duration: 0.8, ease: "expo.out", stagger: 0.07 }, 0.3);
     } else {
       tl.to(".t-nota .fr > span, .fv > span", { yPercent: -115, duration: 0.4, ease: "power3.in", stagger: { each: 0.03, from: "end" } }, 0)
-        .to(".tendina", { clipPath: "inset(0 0 100% 0 round 4px)", duration: 0.5, ease: "power3.inOut" }, 0.2)
+        // il fondo si ritira verso l'alto e intanto sfuma, senza scatti
+        .to(".tendina", { clipPath: "inset(0% 0% 100% 0%)", opacity: 0, y: -8, duration: 0.9, ease: "power2.inOut" }, 0.15)
         .set(".fv > span, .t-nota .fr > span", { yPercent: 115 })
         .set(".tendina", { visibility: "hidden" });
     }
