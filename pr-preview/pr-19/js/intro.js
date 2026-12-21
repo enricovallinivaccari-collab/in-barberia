@@ -135,6 +135,17 @@
   livelli.push({ el: $("#riquadro"), prof: 0.12, x: 0, y: 0 });
   livelli.push({ el: $("#linee"), prof: 0.06, x: 0, y: 0 });
 
+  /* Valori della nuvola (si regolano col pannello: aggiungi ?nuvola all'indirizzo) */
+  var NUVOLA = window.NUVOLA = { bianco: "#fffbf5", tramonto: "#ffdec9", nitidezza: 0.07, spessore: 7, densita: 0.32, opacita: 1, sfumatura: 0.025, contrasto: 0, forma: 0.16 };
+  try { var salvata = JSON.parse(localStorage.getItem("ib-nuvola") || "null"); if (salvata && location.search.indexOf("nuvola") >= 0) Object.assign(NUVOLA, salvata); } catch (e) {}
+  function rgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  function datiNuvola(g, L) {
+    var a = rgb(NUVOLA.bianco), b = rgb(NUVOLA.tramonto);
+    g.uniform3f(L.u_nc1, a[0], a[1], a[2]); g.uniform3f(L.u_nc2, b[0], b[1], b[2]);
+    g.uniform1f(L.u_nN, NUVOLA.nitidezza); g.uniform1f(L.u_nS, NUVOLA.spessore); g.uniform1f(L.u_nD, NUVOLA.densita);
+    g.uniform1f(L.u_nO, NUVOLA.opacita); g.uniform1f(L.u_nF, NUVOLA.sfumatura); g.uniform1f(L.u_nC, NUVOLA.contrasto); g.uniform1f(L.u_nA, NUVOLA.forma);
+  }
+
   /* ---------- 3. Sfondo in WebGL: nuvole + bordo di luce che si allarga ---------- */
   var gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
   var sfondo = { p: 0, luce: 1, zoom: 1.06 };   // p = quanto è scoperto (0..1)
@@ -143,7 +154,7 @@
   var VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
   var FS = [
     "precision highp float;",
-    "uniform sampler2D u_img;uniform vec2 u_res,u_imgRes,u_m;uniform float u_p,u_t,u_zoom,u_luce,u_dpr,u_buco;uniform vec2 u_bc;",
+    "uniform sampler2D u_img;uniform vec2 u_res,u_imgRes,u_m;uniform float u_p,u_t,u_zoom,u_luce,u_dpr,u_buco;uniform vec2 u_bc;"+"uniform vec3 u_nc1,u_nc2;uniform float u_nN,u_nS,u_nD,u_nO,u_nF,u_nC,u_nA;",
     "float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
     " return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
@@ -178,14 +189,14 @@
     // rosa-pesca sui bordi, che si muovono piano
     "  float tm=u_t;",
     "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*.16;",
-    "  float vis=smoothstep(0.,.025,en);",
+    "  float en=eb+(nb-.5)*u_nA;",
+    "  float vis=smoothstep(0.,u_nF,en);",
     "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
-    "  float dens=smoothstep(.36,.50,nb2+.32-abs(en-.02)*7.);",
-    "  float cuore=smoothstep(.45,.75,nb2+.3-abs(en-.02)*7.);",
-    "  vec3 tramonto=vec3(1.,.87,.79), bianco=vec3(1.,.985,.96);",
+    "  float dens=smoothstep(.43-u_nN,.43+u_nN,nb2+u_nD-abs(en-.02)*u_nS)*u_nO;",
+    "  float cuore=smoothstep(.45,.75,nb2+u_nD-.02-abs(en-.02)*u_nS);",
+    "  vec3 tramonto=u_nc2, bianco=u_nc1;",
     "  vec3 cc=mix(tramonto,bianco,cuore);",
-    "  cc*=.93+.07*n(q*40.);",
+    "  cc*=(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
     "  float a=1.*vis, g=dens, aa=a+g*(1.-a);",
     "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
@@ -214,7 +225,7 @@
     var loc = gl.getAttribLocation(prog, "a");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ["u_img", "u_res", "u_imgRes", "u_m", "u_p", "u_t", "u_zoom", "u_luce", "u_dpr", "u_buco", "u_bc"].forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
+    ["u_img", "u_res", "u_imgRes", "u_m", "u_p", "u_t", "u_zoom", "u_luce", "u_dpr", "u_buco", "u_bc", "u_nc1", "u_nc2", "u_nN", "u_nS", "u_nD", "u_nO", "u_nF", "u_nC", "u_nA"].forEach(function (k) { U[k] = gl.getUniformLocation(prog, k); });
   }
   imgSfondo.src = "img/sfondo.jpg";
 
@@ -260,7 +271,7 @@
   var UV = {}, texV = null, posterV = new Image(), fonteV = null;
   var FSV = [
     "precision highp float;",
-    "uniform sampler2D u_v;uniform vec2 u_res,u_vRes;uniform float u_b,u_m,u_r,u_t;",
+    "uniform sampler2D u_v;uniform vec2 u_res,u_vRes;uniform float u_b,u_m,u_r,u_t;"+"uniform vec3 u_nc1,u_nc2;uniform float u_nN,u_nS,u_nD,u_nO,u_nF,u_nC,u_nA;",
     "float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
     " return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
@@ -287,14 +298,14 @@
     // rosa-pesca sui bordi, che si muovono piano
     "  float tm=u_t;",
     "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*.16;",
-    "  float vis=smoothstep(0.,.025,en);",
+    "  float en=eb+(nb-.5)*u_nA;",
+    "  float vis=smoothstep(0.,u_nF,en);",
     "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
-    "  float dens=smoothstep(.36,.50,nb2+.32-abs(en-.07)*7.);",
-    "  float cuore=smoothstep(.45,.75,nb2+.3-abs(en-.07)*7.);",
-    "  vec3 tramonto=vec3(1.,.87,.79), bianco=vec3(1.,.985,.96);",
+    "  float dens=smoothstep(.43-u_nN,.43+u_nN,nb2+u_nD-abs(en-.07)*u_nS)*u_nO;",
+    "  float cuore=smoothstep(.45,.75,nb2+u_nD-.02-abs(en-.07)*u_nS);",
+    "  vec3 tramonto=u_nc2, bianco=u_nc1;",
     "  vec3 cc=mix(tramonto,bianco,cuore);",
-    "  cc*=.93+.07*n(q*40.);",
+    "  cc*=(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
     "  float a=dentro*vis, g=dens, aa=a+g*(1.-a);",
     "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
@@ -318,7 +329,7 @@
     var locV = gv.getAttribLocation(progV, "a");
     gv.enableVertexAttribArray(locV);
     gv.vertexAttribPointer(locV, 2, gv.FLOAT, false, 0, 0);
-    ["u_v", "u_res", "u_vRes", "u_b", "u_m", "u_r", "u_t"].forEach(function (k) { UV[k] = gv.getUniformLocation(progV, k); });
+    ["u_v", "u_res", "u_vRes", "u_b", "u_m", "u_r", "u_t", "u_nc1", "u_nc2", "u_nN", "u_nS", "u_nD", "u_nO", "u_nF", "u_nC", "u_nA"].forEach(function (k) { UV[k] = gv.getUniformLocation(progV, k); });
     texV = gv.createTexture();
     gv.bindTexture(gv.TEXTURE_2D, texV);
     gv.texParameteri(gv.TEXTURE_2D, gv.TEXTURE_WRAP_S, gv.CLAMP_TO_EDGE);
@@ -359,6 +370,7 @@
     gv.uniform1f(UV.u_m, 15 * dpr);
     gv.uniform1f(UV.u_r, 10 * dpr);
     gv.uniform1f(UV.u_t, t);
+    datiNuvola(gv, UV);
     gv.drawArrays(gv.TRIANGLES, 0, 6);
   }
   // distanza dalla linea del fuoco del video in un punto dello schermo (0..1): > 0 ancora video, < 0 già carta
@@ -424,6 +436,7 @@
       gl.uniform1f(U.u_t, t);
       gl.uniform1f(U.u_zoom, sfondo.zoom);
       gl.uniform1f(U.u_luce, sfondo.luce);
+      datiNuvola(gl, U);
       gl.uniform1f(U.u_dpr, dpr);
       gl.uniform1f(U.u_buco, sc.buco);
       gl.uniform2f(U.u_bc, sc.bx, sc.by);
