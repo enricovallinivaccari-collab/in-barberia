@@ -1,6 +1,7 @@
 /* In Barberia · sito-v3 · intro in stile "Editions"
    Misure prese dal Figma: frame "Load" e "Homepage", 1440 x 810. */
 
+@font-face { font-family: "Trirong"; font-style: italic; font-weight: 300; font-display: swap; src: url(../fonts/trirong-latin-300-italic.woff2) format("woff2"); }
 @font-face { font-family: "Trirong"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/trirong-latin-400-italic.woff2) format("woff2"); }
 @font-face { font-family: "Trirong"; font-style: normal; font-weight: 200; font-display: swap; src: url(../fonts/trirong-latin-200-normal.woff2) format("woff2"); }
 @font-face { font-family: "Trirong"; font-style: normal; font-weight: 300; font-display: swap; src: url(../fonts/trirong-latin-300-normal.woff2) format("woff2"); }
@@ -78,31 +79,30 @@ a { color: inherit; text-decoration: none; }
   stroke: rgba(255, 255, 255, .15);           /* come Shopify Editions: bianco al 15% */
   stroke-width: calc(.4px / var(--s, 1));     /* 0,4 px veri su ogni schermo, anche quando il palco si ingrandisce */
 }
-.linee .cornice { stroke: var(--chiaro); stroke-width: 1; }
+.linee .cornice { stroke: var(--chiaro); stroke-width: .8; }
 
-/* Riquadro centrale (340 x 400, padding 12, al centro del frame) */
+/* Riquadro centrale (Figma 87:550, 21/12: 320 x 380, bordo 0,8, padding 12 + bordo, al centro del frame) */
 .riquadro {
-  position: absolute; left: 550px; top: 205px; width: 340px; height: 400px;
-  padding: 12px; color: var(--chiaro);
+  position: absolute; left: 560px; top: 215px; width: 320px; height: 380px;
+  padding: 12.8px; color: var(--chiaro);
   display: flex; flex-direction: column; justify-content: space-between;
   z-index: 3;
 }
-/* Titolo: "Bespoke eyewear." in Loos Wide Bold 24, "Handcrafted around you." in Trirong corsivo 24.
+/* Titolo: "Bespoke eyewear." in Loos Wide Bold 24, "Handcrafted around you." in Trirong Light corsivo 24, interlinea 1,2.
    Ogni riga ha la sua "finestra" (.tr) da cui esce verso l'alto */
-.titolo { font-family: var(--largo); font-weight: 700; font-size: 24px; line-height: 1.05; letter-spacing: -.48px; }
+.titolo { font-family: var(--largo); font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -.48px; }
 .tr { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.16em; }
-.tr-c { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.16px; }
+.tr-c { font-family: var(--serif); font-style: italic; font-weight: 300; letter-spacing: -.48px; }
 .tr > span { display: block; opacity: 0; }
 
 .sotto { display: flex; flex-direction: column; gap: 20px; }
-.frase { font-family: var(--serif); font-weight: 300; font-size: 18px; line-height: 1.05; }
 .riga { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .2em; margin-bottom: -.2em; }
 .riga > span { display: block; transform: translateY(130%); }
-/* Menu: numero romano in Trirong a sinistra, voce in Loos Normal Medium 18 a destra */
+/* Menu: numero romano in Trirong a sinistra, voce in Loos Wide Bold 18 a destra (Figma 21/12) */
 .menu { display: flex; flex-direction: column; }
 .voce {
   display: block; overflow: hidden; padding-bottom: .2em; margin-bottom: -.2em;
-  font-family: var(--normale); font-weight: 500;
+  font-family: var(--largo); font-weight: 700;
   font-size: 18px; line-height: 1; letter-spacing: -.36px; white-space: nowrap;
 }
 .voce > span { display: flex; justify-content: space-between; transform: translateY(130%); }
@@ -132,14 +132,14 @@ a { color: inherit; text-decoration: none; }
 .hamburger::before { content: ""; position: absolute; inset: -12px; }   /* area di clic più grande */
 .hamburger svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .hamburger line { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 22; stroke-dashoffset: 22; }
-/* Il menu a tendina (285 di larghezza, padding 20, angoli 4). Sulle nuvole è trasparente;
+/* Il menu a tendina (320 di larghezza, padding 20 sopra e sotto e 10 ai lati, angoli 4). Sulle nuvole è trasparente;
    dopo il video, quando lo apri con l'hamburger, ha il fondo chiaro e i testi verdi */
-.tendina { position: absolute; right: calc(35px * var(--k)); top: calc(80px * var(--k)); width: calc(285px * var(--k));
-  padding: calc(20px * var(--k)); border-radius: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: calc(36px * var(--k));
+.tendina { position: absolute; right: calc(35px * var(--k)); top: calc(80px * var(--k)); width: calc(320px * var(--k));
+  padding: calc(20px * var(--k)) calc(10px * var(--k)); border-radius: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: calc(36px * var(--k));
   visibility: hidden; background: rgba(243, 243, 237, 0); transition: background-color .5s, color .5s; }
 .testata.su-fondo .tendina { background: var(--chiaro); color: var(--verde); }
 .t-menu { width: 100%; display: flex; flex-direction: column;
-  font-family: var(--normale); font-weight: 500; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: -.02em; }
+  font-family: var(--largo); font-weight: 500; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: -.02em; }
 .t-nota { text-align: right; font-family: var(--normale); font-weight: 300; font-size: calc(13px * var(--k)); line-height: 1.05; }
 .t-nota .forte { font-weight: 500; }
 .t-nota a:hover { text-decoration: underline; }
