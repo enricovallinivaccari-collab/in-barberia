@@ -178,7 +178,7 @@
     " float densA=smoothstep(.43-u_nN,.43+u_nN,nbA2+u_nD-abs(eA-.02)*u_nS)*u_nO*smoothstep(0.,.08,u_p)*smoothstep(0.,.3,u_luce);",
     " float cuoreA=smoothstep(.45,.75,nbA2+u_nD-.02-abs(eA-.02)*u_nS);",
     " vec3 ccA=mix(u_nc2,u_nc1,cuoreA)*(.93+.07*n(qA*40.))*(1.-u_nC*(1.-nbA2)*.6);",
-    " vec3 fondo=vec3(.216,.227,.212);",
+    " vec3 fondo=vec3(.153,.165,.149);",   // Antracite 900 #272A26, come il fondo del caricamento
     " vec3 o=mix(fondo,col,vis);",
     " o=mix(o,ccA,densA);",
     // il buco: si apre dal punto del bacio, con lo stesso bordo di scintille
@@ -268,7 +268,7 @@
   dimensionaTela();
 
   /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
-     Una seconda tela WebGL disegna il video dentro il riquadro con margine 15 px e angoli di 10 px.
+     Una seconda tela WebGL disegna il video dentro il riquadro con margine 5 px color antracite (Enrico 21/12) e angoli di 10 px.
      Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di nuvola
      delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
   var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
@@ -291,7 +291,9 @@
     " vec2 s=p/dim; float rd=dim.x/dim.y, rv=u_vRes.x/u_vRes.y; vec2 uv=s;",
     " if(rd>rv){uv.y=(s.y-.5)*rv/rd+.5;}else{uv.x=(s.x-.5)*rd/rv+.5;}",
     " vec3 o=texture2D(u_v,clamp(uv,0.,1.)).rgb;",
-    " float alfa=dentro;",
+    // il margine attorno al video è Antracite 900 #272A26 (Enrico 21/12): la tela è piena, margine compreso
+    " o=mix(vec3(.153,.165,.149),o,dentro);",
+    " float alfa=1.;",
     " if(u_b>0.){",
     "  vec2 sc=fc/u_res; float rs=u_res.x/u_res.y; vec2 q=sc*vec2(rs,1.);",
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
@@ -314,7 +316,8 @@
     "  vec3 tramonto=u_nc2, bianco=u_nc1;",
     "  vec3 cc=mix(tramonto,bianco,cuore);",
     "  cc*=(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
-    "  float a=dentro*vis, g=dens, aa=a+g*(1.-a);",
+    // brucia tutto, margine compreso: sotto resta la carta
+    "  float a=vis, g=dens, aa=a+g*(1.-a);",
     "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
     " }",
@@ -375,7 +378,7 @@
     if (!gv) return;
     gv.uniform2f(UV.u_res, telaV.width, telaV.height);
     gv.uniform1f(UV.u_b, b);
-    gv.uniform1f(UV.u_m, 15 * dpr);
+    gv.uniform1f(UV.u_m, 5 * dpr);    // margine attorno al video: 5 px (Enrico 21/12, prima 15)
     gv.uniform1f(UV.u_r, 10 * dpr);
     gv.uniform1f(UV.u_t, t);
     datiNuvola(gv, UV);
@@ -681,7 +684,7 @@
     bacio.style.transform = "translate(-50%,-50%) scale(" + (0.3 + lampo * 0.9 + buco * 2).toFixed(3) + ")";
 
     // Passo 1 (frame "Homepage 2"): prima che la danza finisca, titolo, frase e menu lasciano il riquadro
-    // una riga alla volta; la frase piccola entra in alto a sinistra, l'hamburger si disegna in alto a destra
+    // una riga alla volta; la frase piccola entra in alto a sinistra, la parola Menu sale in alto a destra
     // e sotto si apre il menu a tendina. Parte quando superi la soglia e torna indietro se risali.
     if (!inAlto && P > 0.3) vaiInAlto(true);
     else if (inAlto && P < 0.2) vaiInAlto(false);
@@ -720,7 +723,8 @@
           var rr = el2.getBoundingClientRect();
           v = lim(-bordoVideo((rr.left + rr.width / 2) / innerWidth, (rr.top + rr.height / 2) / innerHeight, b2) / 0.03);
         }
-        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(243 - 243 * v) + "," + Math.round(243 - 154 * v) + "," + Math.round(237 - 161 * v) + ")";
+        // da Neutro 100 (229,225,230, testata sul video) al verde profondo #004C42 (0,76,66)
+        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(229 - 229 * v) + "," + Math.round(225 - 149 * v) + "," + Math.round(230 - 164 * v) + ")";
       }
     }
 
@@ -749,12 +753,12 @@
         .to("#logo .marchio", { scale: 1, duration: 0.9, ease: "expo.out" }, 0.65)
         .to(".t-frase .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.6)
         .add(function () { document.querySelectorAll(".t-frase [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.1); }); }, 0.6)
-        .to(".hamburger line", { strokeDashoffset: 0, duration: 0.7, ease: "power3.inOut", stagger: 0.08 }, 0.65)
+        .to(".hamburger .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.68)
         .add(function () { if (!eraSuVideo) apri(true, true); }, 0.8);
     } else {
       apri(false, true);
       tl.to(".t-frase .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
-        .to(".hamburger line", { strokeDashoffset: 22, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
+        .to(".hamburger .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in" }, 0)
         .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
         .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
         .to(".voce > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.58);
@@ -873,7 +877,6 @@
     gsap.set(".tendina", { visibility: "hidden" });
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
     gsap.set(".sr > span", { y: 0, yPercent: 130 });
-    gsap.set(".hamburger line", { strokeDashoffset: 22 });
     daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".voce > span", { y: 0, yPercent: 130 });
