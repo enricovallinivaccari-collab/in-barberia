@@ -178,7 +178,7 @@
     " float densA=smoothstep(.43-u_nN,.43+u_nN,nbA2+u_nD-abs(eA-.02)*u_nS)*u_nO*smoothstep(0.,.08,u_p)*smoothstep(0.,.3,u_luce);",
     " float cuoreA=smoothstep(.45,.75,nbA2+u_nD-.02-abs(eA-.02)*u_nS);",
     " vec3 ccA=mix(u_nc2,u_nc1,cuoreA)*(.93+.07*n(qA*40.))*(1.-u_nC*(1.-nbA2)*.6);",
-    " vec3 fondo=vec3(.216,.227,.212);",
+    " vec3 fondo=vec3(.153,.165,.149);",   // Antracite 900 #272A26, come il fondo del caricamento
     " vec3 o=mix(fondo,col,vis);",
     " o=mix(o,ccA,densA);",
     // il buco: si apre dal punto del bacio, con lo stesso bordo di scintille
@@ -720,7 +720,8 @@
           var rr = el2.getBoundingClientRect();
           v = lim(-bordoVideo((rr.left + rr.width / 2) / innerWidth, (rr.top + rr.height / 2) / innerHeight, b2) / 0.03);
         }
-        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(243 - 243 * v) + "," + Math.round(243 - 154 * v) + "," + Math.round(237 - 161 * v) + ")";
+        // da Neutro 100 (229,225,230, testata sul video) al verde profondo #004C42 (0,76,66)
+        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(229 - 229 * v) + "," + Math.round(225 - 149 * v) + "," + Math.round(230 - 164 * v) + ")";
       }
     }
 
@@ -754,7 +755,7 @@
     } else {
       apri(false, true);
       tl.to(".t-frase .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
-        .to(".hamburger line", { strokeDashoffset: 22, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
+        .to(".hamburger line", { strokeDashoffset: 26, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
         .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
         .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
         .to(".voce > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.58);
@@ -873,7 +874,7 @@
     gsap.set(".tendina", { visibility: "hidden" });
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
     gsap.set(".sr > span", { y: 0, yPercent: 130 });
-    gsap.set(".hamburger line", { strokeDashoffset: 22 });
+    gsap.set(".hamburger line", { strokeDashoffset: 26 });
     daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".voce > span", { y: 0, yPercent: 130 });
