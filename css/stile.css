@@ -18,7 +18,7 @@
   /* Colori dell'intro presi dalle variabili del Figma (21/12, sezione "Homepage-load & animation") */
   --antracite-900: #272A26;     /* fondo del caricamento e del video prima che parta */
   --carta-100: #E8E8E0;         /* logo, linee, riquadro, testata e menu sulle nuvole */
-  --neutro-100: #E5E1E6;        /* testata sopra al video e fondo del menu a tendina dopo il video */
+  --neutro-100: #E5E1E6;        /* testata sopra al video */
   --k: 1;                       /* quanto è grande lo schermo rispetto al frame Figma (1440): lo imposta intro.js */
   --largo: "loos-wide", "Archivo", sans-serif;
   --normale: "loos-normal", "Archivo", sans-serif;   /* Loos Normal: il menu */
@@ -127,7 +127,7 @@ a { color: inherit; text-decoration: none; }
 .testata { position: fixed; inset: 0 0 auto 0; z-index: 6; pointer-events: none; color: var(--carta-100); transition: color .5s; }
 /* sopra al video la testata è Neutro 100 (Figma "Homepage 3") */
 .testata.su-fondo { color: var(--neutro-100); }
-.testata.attiva .t-frase, .testata.attiva .hamburger, .testata.aperta .tendina a { pointer-events: auto; }
+.testata.attiva .t-frase, .testata.attiva .hamburger, .testata.aperta .tendina { pointer-events: auto; }
 .fr, .fv { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .2em; margin-bottom: -.2em; }
 .fr > span { display: inline-block; transform: translateY(130%); }
 .fv > span { display: flex; justify-content: space-between; transform: translateY(130%); }
@@ -140,12 +140,18 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--largo); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1.05; letter-spacing: -.02em;
   padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .hamburger::before { content: ""; position: absolute; inset: -12px; }   /* area di clic più grande */
-/* Il menu a tendina (340 di larghezza, padding 20 sopra e sotto e 10 ai lati, angoli 4). Sulle nuvole è trasparente;
-   dopo il video, quando lo apri con l'hamburger, ha il fondo chiaro e i testi verdi */
+/* Il menu a tendina (340 di larghezza, padding 20 sopra e sotto e 10 ai lati, angoli 4).
+   Sempre uguale (Enrico, 21/12): fondo Carta 100 e testi antracite, sulle nuvole, sul video e sulla pagina carta */
 .tendina { position: absolute; right: calc(35px * var(--k)); top: calc(80px * var(--k)); width: calc(340px * var(--k));
   padding: calc(20px * var(--k)) calc(10px * var(--k)); border-radius: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: calc(36px * var(--k));
-  visibility: hidden; background: rgba(229, 225, 230, 0); transition: background-color .5s, color .5s; }
-.testata.su-fondo .tendina { background: var(--neutro-100); color: var(--verde); }
+  visibility: hidden; background: var(--carta-100); color: var(--antracite); }
+/* Il velo: quando il menu è aperto il resto della pagina scurisce, come su lxlcreative.co.uk
+   (nero al 30%, entra in 0,4 s ed esce in 0,25 s). Sta dentro la testata ma sotto logo, frase, Menu e tendina.
+   Un clic sul velo chiude il menu. */
+.velo { position: fixed; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s cubic-bezier(.33, 1, .68, 1), visibility 0s .25s; }
+.testata.aperta .velo { opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .4s cubic-bezier(.65, 0, .35, 1), visibility 0s; }
 .t-menu { width: 100%; display: flex; flex-direction: column;
   font-family: var(--largo); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: -.02em; }   /* Loos Wide Bold (Figma 21/12) */
 .t-nota { text-align: right; font-family: var(--normale); font-weight: 300; font-size: calc(13px * var(--k)); line-height: 1.05; }
@@ -172,6 +178,7 @@ body.pronto .rivedi { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .ent, .tr > span { opacity: 1 !important; }
   .riga > span, .voce > span, .sr > span { transform: none !important; }
+  .velo, .testata.aperta .velo { transition: none; }
 }
 
 /* Scroll morbido (Lenis): regole richieste dalla libreria */
