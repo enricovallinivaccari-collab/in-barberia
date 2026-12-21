@@ -41,9 +41,10 @@ a { color: inherit; text-decoration: none; }
 .video { position: absolute; left: 15px; top: 15px; width: calc(100% - 30px); height: calc(100% - 30px); object-fit: cover; border-radius: 10px; opacity: 0; }
 .carta.senza-gl .video { opacity: 1; }
 .tela-video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* La frase sul video: Trirong ExtraLight 45, in basso a sinistra */
-.scopri { position: absolute; left: calc(36px * var(--k)); bottom: calc(37px * var(--k)); color: var(--chiaro);
-  font-family: var(--serif); font-weight: 200; font-size: calc(45px * var(--k)); line-height: 1.05; letter-spacing: -.02em; }
+/* La frase sul video (Figma 157:129, 21/12): Loos Wide Black 45, giallo bronzo, interlinea 1,15, in basso a sinistra.
+   Il kit web ha Loos Wide solo 400 e 700: finché non si aggiunge il Black, il browser mostra il Bold */
+.scopri { position: absolute; left: calc(36px * var(--k)); bottom: calc(36px * var(--k)); color: var(--bronzo);
+  font-family: var(--largo); font-weight: 800; font-size: calc(45px * var(--k)); line-height: 1.15; letter-spacing: -.02em; }
 .sr { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .12em; margin-bottom: -.12em; }
 .sr > span { display: block; transform: translateY(130%); }
 /* La scena dà la profondità (prospettiva) per l'effetto 3D col mouse */
