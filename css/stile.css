@@ -134,20 +134,20 @@ a { color: inherit; text-decoration: none; }
 .t-frase { position: absolute; left: calc(35px * var(--k)); top: calc(40px * var(--k)); font-size: calc(16px * var(--k)); line-height: 1.05; }
 .t-forte { font-family: var(--largo); font-weight: 700; letter-spacing: -.02em; }
 .t-corsivo { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
-/* Figma 21/12: 22 x 12, tre linee da 1,7 con le punte tonde, quella di mezzo più corta (15) e allineata a destra */
-.hamburger { position: absolute; right: calc(35px * var(--k)); top: calc(51.5px * var(--k)); width: calc(22px * var(--k)); height: calc(12px * var(--k));
+/* Il pulsante del menu (Figma "Footer-Espanso" 196:1893, 21/12): la parola "Menu" in Loos Wide Bold 18,
+   interlinea 1,05, allineata a destra a 13 px dall'alto della riga del logo */
+.hamburger { position: absolute; right: calc(35px * var(--k)); top: calc(48px * var(--k));
+  font-family: var(--largo); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1.05; letter-spacing: -.02em;
   padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 .hamburger::before { content: ""; position: absolute; inset: -12px; }   /* area di clic più grande */
-.hamburger svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.hamburger line { stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 26; stroke-dashoffset: 26; }
-/* Il menu a tendina (320 di larghezza, padding 20 sopra e sotto e 10 ai lati, angoli 4). Sulle nuvole è trasparente;
+/* Il menu a tendina (340 di larghezza, padding 20 sopra e sotto e 10 ai lati, angoli 4). Sulle nuvole è trasparente;
    dopo il video, quando lo apri con l'hamburger, ha il fondo chiaro e i testi verdi */
-.tendina { position: absolute; right: calc(35px * var(--k)); top: calc(80px * var(--k)); width: calc(320px * var(--k));
+.tendina { position: absolute; right: calc(35px * var(--k)); top: calc(80px * var(--k)); width: calc(340px * var(--k));
   padding: calc(20px * var(--k)) calc(10px * var(--k)); border-radius: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: calc(36px * var(--k));
   visibility: hidden; background: rgba(229, 225, 230, 0); transition: background-color .5s, color .5s; }
 .testata.su-fondo .tendina { background: var(--neutro-100); color: var(--verde); }
 .t-menu { width: 100%; display: flex; flex-direction: column;
-  font-family: var(--largo); font-weight: 500; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: -.02em; }
+  font-family: var(--largo); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: -.02em; }   /* Loos Wide Bold (Figma 21/12) */
 .t-nota { text-align: right; font-family: var(--normale); font-weight: 300; font-size: calc(13px * var(--k)); line-height: 1.05; }
 .t-nota .forte { font-weight: 500; }
 .t-nota a:hover { text-decoration: underline; }

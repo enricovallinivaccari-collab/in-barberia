@@ -681,7 +681,7 @@
     bacio.style.transform = "translate(-50%,-50%) scale(" + (0.3 + lampo * 0.9 + buco * 2).toFixed(3) + ")";
 
     // Passo 1 (frame "Homepage 2"): prima che la danza finisca, titolo, frase e menu lasciano il riquadro
-    // una riga alla volta; la frase piccola entra in alto a sinistra, l'hamburger si disegna in alto a destra
+    // una riga alla volta; la frase piccola entra in alto a sinistra, la parola Menu sale in alto a destra
     // e sotto si apre il menu a tendina. Parte quando superi la soglia e torna indietro se risali.
     if (!inAlto && P > 0.3) vaiInAlto(true);
     else if (inAlto && P < 0.2) vaiInAlto(false);
@@ -750,12 +750,12 @@
         .to("#logo .marchio", { scale: 1, duration: 0.9, ease: "expo.out" }, 0.65)
         .to(".t-frase .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.6)
         .add(function () { document.querySelectorAll(".t-frase [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.1); }); }, 0.6)
-        .to(".hamburger line", { strokeDashoffset: 0, duration: 0.7, ease: "power3.inOut", stagger: 0.08 }, 0.65)
+        .to(".hamburger .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.68)
         .add(function () { if (!eraSuVideo) apri(true, true); }, 0.8);
     } else {
       apri(false, true);
       tl.to(".t-frase .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
-        .to(".hamburger line", { strokeDashoffset: 26, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
+        .to(".hamburger .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in" }, 0)
         .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
         .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
         .to(".voce > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.58);
@@ -874,7 +874,6 @@
     gsap.set(".tendina", { visibility: "hidden" });
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
     gsap.set(".sr > span", { y: 0, yPercent: 130 });
-    gsap.set(".hamburger line", { strokeDashoffset: 26 });
     daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".voce > span", { y: 0, yPercent: 130 });
