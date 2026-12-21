@@ -691,7 +691,7 @@
 
     // Passo 2 (frame "Homepage 3"): le linee svaniscono mentre le nuvole bruciano e scoprono il video
     lineeSvg.style.opacity = (1 - dolce(tratto(0, 0.3, buco))).toFixed(3);
-    // quando arriva il video il menu si chiude da solo (si riapre con l'hamburger, sul fondo chiaro)
+    // quando arriva il video il menu si chiude da solo (si riapre con la parola Menu)
     var suVideo = buco > 0.3;
     testata.classList.toggle("su-fondo", suVideo);
     if (suVideo && !eraSuVideo && aperta && apertaDaSola) apri(false, true);
@@ -791,6 +791,8 @@
     }
   }
   hamburger.addEventListener("click", function () { apri(!aperta, false); });
+  // un clic sul velo scuro (fuori dal menu) chiude il menu
+  document.getElementById("velo").addEventListener("click", function () { if (aperta) apri(false, false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && aperta) apri(false, false); });
 
   // I collegamenti senza pagina (href="#") non fanno nulla.
