@@ -136,7 +136,7 @@
   livelli.push({ el: $("#linee"), prof: 0.06, x: 0, y: 0 });
 
   /* Valori della nuvola (si regolano col pannello: aggiungi ?nuvola all'indirizzo) */
-  var NUVOLA = window.NUVOLA = { bianco: "#fffbf5", tramonto: "#ffdec9", nitidezza: 0.07, spessore: 7, densita: 0.32, opacita: 1, sfumatura: 0.025, contrasto: 0, forma: 0.16 };
+  var NUVOLA = window.NUVOLA = { bianco: "#fffbf5", tramonto: "#ffdec9", nitidezza: 0.31, spessore: 4, densita: 0.1, opacita: 1, sfumatura: 0.002, contrasto: 0.07, forma: 0.5 };   // scelti da Enrico il 21/12
   try { var salvata = JSON.parse(localStorage.getItem("ib-nuvola") || "null"); if (salvata && location.search.indexOf("nuvola") >= 0) Object.assign(NUVOLA, salvata); } catch (e) {}
   function rgb(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   function datiNuvola(g, L) {
