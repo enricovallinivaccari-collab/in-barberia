@@ -268,7 +268,7 @@
   dimensionaTela();
 
   /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
-     Una seconda tela WebGL disegna il video dentro il riquadro con margine 15 px e angoli di 10 px.
+     Una seconda tela WebGL disegna il video dentro il riquadro con margine 5 px (Enrico 21/12) e angoli di 10 px.
      Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di nuvola
      delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
   var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
@@ -375,7 +375,7 @@
     if (!gv) return;
     gv.uniform2f(UV.u_res, telaV.width, telaV.height);
     gv.uniform1f(UV.u_b, b);
-    gv.uniform1f(UV.u_m, 15 * dpr);
+    gv.uniform1f(UV.u_m, 5 * dpr);    // margine attorno al video: 5 px (Enrico 21/12, prima 15)
     gv.uniform1f(UV.u_r, 10 * dpr);
     gv.uniform1f(UV.u_t, t);
     datiNuvola(gv, UV);
