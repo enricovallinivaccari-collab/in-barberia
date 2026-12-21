@@ -171,19 +171,27 @@
     "  vec2 hc=(s-u_bc)*vec2(rs,1.); float dh=length(hc);",
     // bordo irregolare fermo (non tremola)
     "  vec2 q=s*vec2(rs,1.);",
-    "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
+    "  float r2=fbm(q*2.)*.7+fbm(q*7.+3.7)*.2+fbm(q*24.+1.3)*.1;",
     "  float fr=u_buco*(length(vec2(rs,1.))+.5);",
-    "  float eb=dh-fr+(r2-.5)*.5*smoothstep(0.,.1,u_buco);",
-    // bordo di NUVOLA: niente fuoco, l'immagine si dissolve in una nebbia morbida e luminosa che si muove piano
-    "  float tm=u_t;",
-    "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*.22;",
-    "  float vis=smoothstep(.0,.16,en);",
-    "  float nebbia=exp(-abs(en-.03)*9.)*(.55+.45*nb);",
-    "  vec3 lat=vec3(.97,.96,.93);",
-    "  float a=1.*vis, g=clamp(nebbia*.85,0.,1.)*(1.-vis*.6), aa=a+g*(1.-a);",
-    "  o=mix(o,lat,clamp(nebbia*.55*vis,0.,1.));",
-    "  o=(o*a+lat*g*(1.-a))/max(aa,.001);",
+    "  float eb=dh-fr+(r2-.5)*.4*smoothstep(0.,.1,u_buco);",
+    // bordo di CARTA STRAPPATA E BRUCIATA (come Shopify Editions Winter 2026, sezione Sidekick):
+    // lato immagine annerito e granuloso vicino al bordo, orlo crema sottile e sfilacciato, puntini di cenere
+    "  float dp=(u_dpr);",
+    "  float dpx=eb*u_res.y/dp;",
+    "  vec2 px=fc/dp;",
+    "  dpx+=(n(px*.3)-.5)*7.+(n(px*1.1)-.5)*3.5;",
+    "  float grana=h(floor(px*1.5));",
+    "  float car=(1.-smoothstep(0.,120.,dpx))*step(0.,dpx);",
+    "  vec3 nero=vec3(.035,.028,.022)+vec3(.05,.045,.04)*grana;",
+    "  o=mix(o,nero,pow(car,.55)*.93);",
+    "  float sp=step(.988,h(floor(px/2.)))*(1.-smoothstep(0.,45.,dpx))*step(0.,dpx);",
+    "  vec3 cr=vec3(.96,.94,.88);",
+    "  o=mix(o,cr*.85,sp*.8);",
+    "  float fib=n(vec2(px.x*.7,px.y*.2))*.6+n(px*2.2)*.4;",
+    "  float orlo=smoothstep(-6.5-fib*4.,-2.,dpx)*(1.-smoothstep(.5,2.,dpx));",
+    "  orlo=clamp(orlo*(.55+.7*fib),0.,1.);",
+    "  float a=smoothstep(-.5,.5,dpx), aa=a+orlo*(1.-a);",
+    "  o=(mix(o,cr,orlo)*a+cr*orlo*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
     " }",
     " gl_FragColor=vec4(o,alfa);",
@@ -249,7 +257,7 @@
 
   /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
      Una seconda tela WebGL disegna il video dentro il riquadro con margine 15 px e angoli di 10 px.
-     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di nuvola
+     Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di carta strappata e bruciata
      delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
   var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
   var gv = telaV.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: false });
@@ -274,21 +282,29 @@
     " float alfa=dentro;",
     " if(u_b>0.){",
     "  vec2 sc=fc/u_res; float rs=u_res.x/u_res.y; vec2 q=sc*vec2(rs,1.);",
-    "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
+    "  float r2=fbm(q*2.)*.7+fbm(q*7.+3.7)*.2+fbm(q*24.+1.3)*.1;",
     // la linea del fuoco sale dal fondo dello schermo fino a sopra il bordo alto
     "  float linea=1.12-u_b*1.5;",
-    "  float eb=sc.y-linea+(r2-.5)*.2*smoothstep(0.,.08,u_b);",
+    "  float eb=sc.y-linea+(r2-.5)*.16*smoothstep(0.,.08,u_b);",
     "  eb=-eb;",
-    // bordo di NUVOLA: niente fuoco, l'immagine si dissolve in una nebbia morbida e luminosa che si muove piano
-    "  float tm=u_t;",
-    "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*.22;",
-    "  float vis=smoothstep(.0,.16,en);",
-    "  float nebbia=exp(-max(.08-en,0.)*32.)*exp(-max(en-.08,0.)*10.)*(.55+.45*nb);",
-    "  vec3 lat=vec3(.97,.96,.93);",
-    "  float a=dentro*vis, g=clamp(nebbia*.85,0.,1.)*(1.-vis*.6), aa=a+g*(1.-a);",
-    "  o=mix(o,lat,clamp(nebbia*.55*vis,0.,1.));",
-    "  o=(o*a+lat*g*(1.-a))/max(aa,.001);",
+    // bordo di CARTA STRAPPATA E BRUCIATA (come Shopify Editions Winter 2026, sezione Sidekick):
+    // lato immagine annerito e granuloso vicino al bordo, orlo crema sottile e sfilacciato, puntini di cenere
+    "  float dp=(u_m/15.);",
+    "  float dpx=eb*u_res.y/dp;",
+    "  vec2 px=fc/dp;",
+    "  dpx+=(n(px*.3)-.5)*7.+(n(px*1.1)-.5)*3.5;",
+    "  float grana=h(floor(px*1.5));",
+    "  float car=(1.-smoothstep(0.,120.,dpx))*step(0.,dpx);",
+    "  vec3 nero=vec3(.035,.028,.022)+vec3(.05,.045,.04)*grana;",
+    "  o=mix(o,nero,pow(car,.55)*.93);",
+    "  float sp=step(.988,h(floor(px/2.)))*(1.-smoothstep(0.,45.,dpx))*step(0.,dpx);",
+    "  vec3 cr=vec3(.96,.94,.88);",
+    "  o=mix(o,cr*.85,sp*.8);",
+    "  float fib=n(vec2(px.x*.7,px.y*.2))*.6+n(px*2.2)*.4;",
+    "  float orlo=smoothstep(-6.5-fib*4.,-2.,dpx)*(1.-smoothstep(.5,2.,dpx));",
+    "  orlo=clamp(orlo*(.55+.7*fib),0.,1.);",
+    "  float a=dentro*smoothstep(-.5,.5,dpx), aa=a+orlo*(1.-a);",
+    "  o=(mix(o,cr,orlo)*a+cr*orlo*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
     " }",
     " gl_FragColor=vec4(o,alfa);",
@@ -356,8 +372,8 @@
   // distanza dalla linea del fuoco del video in un punto dello schermo (0..1): > 0 ancora video, < 0 già carta
   function bordoVideo(sx, sy, b) {
     var rs = innerWidth / innerHeight, qx = sx * rs, qy = sy;
-    var r2 = fbmJ(qx * 3, qy * 3) * 0.65 + fbmJ(qx * 11 + 3.7, qy * 11 + 3.7) * 0.35;
-    return -(sy - (1.12 - b * 1.5) + (r2 - 0.5) * 0.2 * Math.min(1, b / 0.08));
+    var r2 = fbmJ(qx * 2, qy * 2) * 0.7 + fbmJ(qx * 7 + 3.7, qy * 7 + 3.7) * 0.2 + fbmJ(qx * 24 + 1.3, qy * 24 + 1.3) * 0.1;
+    return -(sy - (1.12 - b * 1.5) + (r2 - 0.5) * 0.16 * Math.min(1, b / 0.08));
   }
 
   /* ---------- 4. Mouse: posizione morbida da -1 a 1 ---------- */
@@ -507,8 +523,8 @@
   // distanza dal bordo della bruciatura in un punto dello schermo (0..1): > 0 ancora nuvole, < 0 già carta
   function bordo(sx, sy, buco, bx, by) {
     var rs = innerWidth / innerHeight, qx = sx * rs, qy = sy;
-    var r2 = fbmJ(qx * 3, qy * 3) * 0.65 + fbmJ(qx * 11 + 3.7, qy * 11 + 3.7) * 0.35;
-    return Math.hypot((sx - bx) * rs, sy - by) - buco * (Math.hypot(rs, 1) + 0.5) + (r2 - 0.5) * 0.5 * Math.min(1, buco / 0.1);
+    var r2 = fbmJ(qx * 2, qy * 2) * 0.7 + fbmJ(qx * 7 + 3.7, qy * 7 + 3.7) * 0.2 + fbmJ(qx * 24 + 1.3, qy * 24 + 1.3) * 0.1;
+    return Math.hypot((sx - bx) * rs, sy - by) - buco * (Math.hypot(rs, 1) + 0.5) + (r2 - 0.5) * 0.4 * Math.min(1, buco / 0.1);
   }
   function bruciaFilm(buco, bx, by) {
     var r = film.tela.getBoundingClientRect(), W = innerWidth, H = innerHeight;
@@ -516,10 +532,10 @@
       var sx = (r.left + (i + 0.5) / GW * r.width) / W, sy = (r.top + (j + 0.5) / GH * r.height) / H;
       var eb = bordo(sx, sy, buco, bx, by);
       var k = (j * GW + i) * 4;
-      var vivo = eb <= 0 ? 0 : eb >= 0.12 ? 1 : (eb / 0.12) * (eb / 0.12) * (3 - 2 * eb / 0.12);
+      var vivo = eb <= 0 ? 0 : eb >= 0.008 ? 1 : (eb / 0.008) * (eb / 0.008) * (3 - 2 * eb / 0.008);
       mdat.data[k + 3] = vivo * 255;
-      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.14);
-      tdat.data[k] = 247; tdat.data[k + 1] = 245; tdat.data[k + 2] = 237; tdat.data[k + 3] = carbone * 150;   // velo di nebbia sul bordo
+      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.15);
+      tdat.data[k] = 9; tdat.data[k + 1] = 7; tdat.data[k + 2] = 6; tdat.data[k + 3] = Math.pow(carbone, 0.55) * 235;   // annerito vicino al bordo
     }
     mctx.putImageData(mdat, 0, 0); tctx.putImageData(tdat, 0, 0);
     var c = film.ctx;
