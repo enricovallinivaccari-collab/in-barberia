@@ -268,7 +268,7 @@
   dimensionaTela();
 
   /* ---------- 3b. Il video a tutta pagina (frame "Homepage 3") ----------
-     Una seconda tela WebGL disegna il video dentro il riquadro con margine 5 px (Enrico 21/12) e angoli di 10 px.
+     Una seconda tela WebGL disegna il video dentro il riquadro con margine 5 px color antracite (Enrico 21/12) e angoli di 10 px.
      Quando scendi ancora, il video brucia dal basso verso l'alto (stesso bordo di nuvola
      delle nuvole) e sotto resta la carta della pagina (frame "Homepage 4"). */
   var video = $("#video"), telaV = $("#telaVideo"), cartaEl = $("#carta");
@@ -291,7 +291,9 @@
     " vec2 s=p/dim; float rd=dim.x/dim.y, rv=u_vRes.x/u_vRes.y; vec2 uv=s;",
     " if(rd>rv){uv.y=(s.y-.5)*rv/rd+.5;}else{uv.x=(s.x-.5)*rd/rv+.5;}",
     " vec3 o=texture2D(u_v,clamp(uv,0.,1.)).rgb;",
-    " float alfa=dentro;",
+    // il margine attorno al video è Antracite 900 #272A26 (Enrico 21/12): la tela è piena, margine compreso
+    " o=mix(vec3(.153,.165,.149),o,dentro);",
+    " float alfa=1.;",
     " if(u_b>0.){",
     "  vec2 sc=fc/u_res; float rs=u_res.x/u_res.y; vec2 q=sc*vec2(rs,1.);",
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
@@ -314,7 +316,8 @@
     "  vec3 tramonto=u_nc2, bianco=u_nc1;",
     "  vec3 cc=mix(tramonto,bianco,cuore);",
     "  cc*=(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
-    "  float a=dentro*vis, g=dens, aa=a+g*(1.-a);",
+    // brucia tutto, margine compreso: sotto resta la carta
+    "  float a=vis, g=dens, aa=a+g*(1.-a);",
     "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
     " }",
