@@ -6,7 +6,7 @@
 
 .pagina {
   --m: calc(48px * var(--k));              /* margine ai lati, come Casa Momo */
-  --filo: rgba(0, 89, 76, .25);            /* linee sottili verdi */
+  --filo: rgba(0, 76, 66, .25);            /* linee sottili verdi */
   --segna: #C7C7B6;                        /* fondo dei segnaposto, un tono sotto la carta */
   color: var(--verde);
   padding: 0 var(--m);
@@ -44,7 +44,7 @@
 .bottone:hover, .bottone:focus-visible, .bottone.pieno { background: var(--verde); color: var(--chiaro); border-color: var(--verde); }
 .bottone.pieno:hover { background: none; color: var(--verde); }
 
-.segno { width: 100%; height: 100%; display: grid; place-items: center; background: var(--segna); color: rgba(0, 89, 76, .55); font-family: var(--normale); font-size: calc(13px * var(--k)); }
+.segno { width: 100%; height: 100%; display: grid; place-items: center; background: var(--segna); color: rgba(0, 76, 66, .55); font-family: var(--normale); font-size: calc(13px * var(--k)); }
 
 /* Comparsa allo scorrimento: sale piano e si accende */
 .ap { opacity: 0; transform: translateY(calc(40px * var(--k))); transition: opacity 1s ease, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
@@ -131,7 +131,7 @@
 .modulo input, .modulo select, .modulo textarea { width: 100%; border: 0; border-bottom: 1px solid var(--verde); background: none; color: var(--verde); border-radius: 0;
   font-family: var(--serif); font-weight: 300; font-size: calc(22px * var(--k)); padding: 6px 0; outline: none; resize: vertical; }
 .modulo input:focus, .modulo select:focus, .modulo textarea:focus { border-bottom-width: 2px; }
-.modulo textarea::placeholder { color: rgba(0, 89, 76, .45); }
+.modulo textarea::placeholder { color: rgba(0, 76, 66, .45); }
 .modulo .nota { font-size: calc(13px * var(--k)); opacity: .7; }
 .modulo .grazie { font-size: calc(26px * var(--k)); font-style: italic; }
 

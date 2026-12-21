@@ -12,7 +12,7 @@
   --antracite: #373A36;
   --bianco: #FFFFFF;
   --bronzo: #EAAA00;
-  --verde: #00594C;
+  --verde: #004C42;             /* verde profondo, brand manual del 24/04 (Pantone 626 C) */
   --carta: #D5D5C6;             /* il fondo della pagina (frame "Homepage 4") */
   --chiaro: #F3F3ED;            /* testi chiari e fondo del menu a tendina */
   --k: 1;                       /* quanto è grande lo schermo rispetto al frame Figma (1440): lo imposta intro.js */

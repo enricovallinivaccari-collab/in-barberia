@@ -10,7 +10,7 @@
   --passo: calc(12px * var(--k));      /* spazio tra le colonne della griglia */
   --inchiostro: #373A36;
   --segna: #C7C7B6;                    /* fondo dei segnaposto chiari, un tono sotto la carta */
-  --filo: rgba(0, 89, 76, .22);        /* linee sottili verdi */
+  --filo: rgba(0, 76, 66, .22);        /* linee sottili verdi */
   --carta: #D5D5C6;                    /* fondo della pagina scelto da Enrico (5/12), al posto del bianco sporco #F4F1ED */
 }
 
