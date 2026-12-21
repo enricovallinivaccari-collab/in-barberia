@@ -174,16 +174,20 @@
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
     "  float fr=u_buco*(length(vec2(rs,1.))+.5);",
     "  float eb=dh-fr+(r2-.5)*.5*smoothstep(0.,.1,u_buco);",
-    // bordo di NUVOLA: niente fuoco, l'immagine si dissolve in una nebbia morbida e luminosa che si muove piano
+    // bordo di NUVOLA BIANCA AL TRAMONTO: sbuffi netti e pieni (non nebbia grigia), bianchi dentro e
+    // rosa-pesca sui bordi, che si muovono piano
     "  float tm=u_t;",
     "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*.22;",
-    "  float vis=smoothstep(.0,.16,en);",
-    "  float nebbia=exp(-abs(en-.03)*9.)*(.55+.45*nb);",
-    "  vec3 lat=vec3(.97,.96,.93);",
-    "  float a=1.*vis, g=clamp(nebbia*.85,0.,1.)*(1.-vis*.6), aa=a+g*(1.-a);",
-    "  o=mix(o,lat,clamp(nebbia*.55*vis,0.,1.));",
-    "  o=(o*a+lat*g*(1.-a))/max(aa,.001);",
+    "  float en=eb+(nb-.5)*.16;",
+    "  float vis=smoothstep(0.,.025,en);",
+    "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
+    "  float dens=smoothstep(.36,.50,nb2+.32-abs(en-.02)*7.);",
+    "  float cuore=smoothstep(.45,.75,nb2+.3-abs(en-.02)*7.);",
+    "  vec3 tramonto=vec3(1.,.87,.79), bianco=vec3(1.,.985,.96);",
+    "  vec3 cc=mix(tramonto,bianco,cuore);",
+    "  cc*=.93+.07*n(q*40.);",
+    "  float a=1.*vis, g=dens, aa=a+g*(1.-a);",
+    "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
     " }",
     " gl_FragColor=vec4(o,alfa);",
@@ -279,16 +283,20 @@
     "  float linea=1.12-u_b*1.5;",
     "  float eb=sc.y-linea+(r2-.5)*.2*smoothstep(0.,.08,u_b);",
     "  eb=-eb;",
-    // bordo di NUVOLA: niente fuoco, l'immagine si dissolve in una nebbia morbida e luminosa che si muove piano
+    // bordo di NUVOLA BIANCA AL TRAMONTO: sbuffi netti e pieni (non nebbia grigia), bianchi dentro e
+    // rosa-pesca sui bordi, che si muovono piano
     "  float tm=u_t;",
     "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*.22;",
-    "  float vis=smoothstep(.0,.16,en);",
-    "  float nebbia=exp(-max(.08-en,0.)*32.)*exp(-max(en-.08,0.)*10.)*(.55+.45*nb);",
-    "  vec3 lat=vec3(.97,.96,.93);",
-    "  float a=dentro*vis, g=clamp(nebbia*.85,0.,1.)*(1.-vis*.6), aa=a+g*(1.-a);",
-    "  o=mix(o,lat,clamp(nebbia*.55*vis,0.,1.));",
-    "  o=(o*a+lat*g*(1.-a))/max(aa,.001);",
+    "  float en=eb+(nb-.5)*.16;",
+    "  float vis=smoothstep(0.,.025,en);",
+    "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
+    "  float dens=smoothstep(.36,.50,nb2+.32-abs(en-.07)*7.);",
+    "  float cuore=smoothstep(.45,.75,nb2+.3-abs(en-.07)*7.);",
+    "  vec3 tramonto=vec3(1.,.87,.79), bianco=vec3(1.,.985,.96);",
+    "  vec3 cc=mix(tramonto,bianco,cuore);",
+    "  cc*=.93+.07*n(q*40.);",
+    "  float a=dentro*vis, g=dens, aa=a+g*(1.-a);",
+    "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
     "  alfa=aa;",
     " }",
     " gl_FragColor=vec4(o,alfa);",
@@ -516,10 +524,10 @@
       var sx = (r.left + (i + 0.5) / GW * r.width) / W, sy = (r.top + (j + 0.5) / GH * r.height) / H;
       var eb = bordo(sx, sy, buco, bx, by);
       var k = (j * GW + i) * 4;
-      var vivo = eb <= 0 ? 0 : eb >= 0.12 ? 1 : (eb / 0.12) * (eb / 0.12) * (3 - 2 * eb / 0.12);
+      var vivo = eb <= 0 ? 0 : eb >= 0.03 ? 1 : (eb / 0.03) * (eb / 0.03) * (3 - 2 * eb / 0.03);
       mdat.data[k + 3] = vivo * 255;
-      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.14);
-      tdat.data[k] = 247; tdat.data[k + 1] = 245; tdat.data[k + 2] = 237; tdat.data[k + 3] = carbone * 150;   // velo di nebbia sul bordo
+      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.08);
+      tdat.data[k] = 255; tdat.data[k + 1] = 240; tdat.data[k + 2] = 228; tdat.data[k + 3] = carbone * 200;   // nuvola bianca calda sul bordo
     }
     mctx.putImageData(mdat, 0, 0); tctx.putImageData(tdat, 0, 0);
     var c = film.ctx;
