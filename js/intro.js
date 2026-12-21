@@ -851,7 +851,8 @@
   /* ---------- 8. La sequenza ---------- */
   var linee = Array.prototype.slice.call(document.querySelectorAll("#linee circle, #linee ellipse, #linee line, #linee rect"));
   linee.forEach(function (l) {
-    var lung = l.getTotalLength ? l.getTotalLength() : 2000;
+    // +2 px: la lunghezza misurata dal browser è approssimata e senza margine restava visibile un puntino all'inizio della linea
+    var lung = (l.getTotalLength ? l.getTotalLength() : 2000) + 2;
     l.style.strokeDasharray = lung + " " + lung;
     l.dataset.lung = lung;
   });
