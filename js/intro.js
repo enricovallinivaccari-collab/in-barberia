@@ -306,8 +306,11 @@
     "  float en=eb+(nb-.5)*u_nA;",
     "  float vis=smoothstep(0.,u_nF,en);",
     "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
-    "  float dens=smoothstep(.43-u_nN,.43+u_nN,nb2+u_nD-abs(en-.07)*u_nS)*u_nO;",
-    "  float cuore=smoothstep(.45,.75,nb2+u_nD-.02-abs(en-.07)*u_nS);",
+    "  float lati=1.-smoothstep(-.5,.5,abs(fc.x-u_res.x*.5)-(u_res.x*.5-u_m));",
+    // la carta della pagina sale con il bordo alto a linea+.09: la nuvola sfuma prima, così non viene tagliata dritta
+    "  lati*=1.-smoothstep(linea+.045,linea+.088,sc.y);",
+    "  float dens=smoothstep(.43-u_nN,.43+u_nN,nb2+u_nD-abs(en-.015)*u_nS)*u_nO*lati;",
+    "  float cuore=smoothstep(.45,.75,nb2+u_nD-.02-abs(en-.015)*u_nS);",
     "  vec3 tramonto=u_nc2, bianco=u_nc1;",
     "  vec3 cc=mix(tramonto,bianco,cuore);",
     "  cc*=(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
