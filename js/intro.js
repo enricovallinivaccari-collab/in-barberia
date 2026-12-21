@@ -742,7 +742,6 @@
     var cornice = $("#linee .cornice"), tl = tlAlto = gsap.timeline();
     if (su) {
       tl.to(".tr > span", { yPercent: -120, duration: 0.6, ease: "power3.in", stagger: 0.06 }, 0)
-        .to(".riga > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.05 }, 0.1)
         .to(".voce > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.045 }, 0.18)
         .to(cornice, { strokeDashoffset: cornice.dataset.lung, duration: 0.9, ease: "power2.inOut" }, 0.25)
         // il logo fa un piccolo respiro mentre il resto cambia posto
@@ -758,7 +757,6 @@
         .to(".hamburger line", { strokeDashoffset: 22, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
         .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
         .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
-        .to(".riga > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.5)
         .to(".voce > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.58);
     }
   }
@@ -878,7 +876,7 @@
     gsap.set(".hamburger line", { strokeDashoffset: 22 });
     daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
-    gsap.set(".riga > span, .voce > span", { y: 0, yPercent: 130 });
+    gsap.set(".voce > span", { y: 0, yPercent: 130 });
     posaLogo();
     gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
     PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 0 }); gsap.set(p.nodi.vola, { x: 0, y: 0, rotation: 0 }); });
@@ -933,11 +931,10 @@
       tl.set(p.nodi.ent, { clearProps: "filter" }, quando + 2.7);
     });
 
-    // il logo sale in alto, il riquadro si disegna e dentro compaiono titolo, frase e menu
+    // il logo sale in alto, il riquadro si disegna e dentro compaiono titolo e menu
     tl.to(logo, { y: 0, duration: 1.5, ease: "expo.inOut" }, 0.9)
       .to(cornice, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 1.5)
       .add(function () { document.querySelectorAll(".tr > span").forEach(function (el, i) { mescola(el, 0.7, i * 0.15); }); }, 1.9)
-      .to(".riga > span", { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08 }, 2.3)
       .to(".voce > span", { yPercent: 0, duration: 1.0, ease: "expo.out", stagger: 0.06 }, 2.45)
       .add(function () {
         document.querySelectorAll(".voce [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.06); });
@@ -966,7 +963,7 @@
         PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 1 }); });
         gsap.set(".tr > span", { opacity: 1 });
         gsap.set("#logo .marchio", { opacity: 1, y: 0, clipPath: "none" });
-        gsap.set(".riga > span, .voce > span", { y: 0, yPercent: 0 });
+        gsap.set(".voce > span", { y: 0, yPercent: 0 });
         document.body.classList.add("pronto");
       });
       return;
