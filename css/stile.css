@@ -107,16 +107,16 @@ a { color: inherit; text-decoration: none; }
 }
 .voce > span { display: flex; justify-content: space-between; transform: translateY(130%); }
 .num { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
-/* Al passaggio del mouse (come su Shopify Editions): il colore resta, la voce si sottolinea
-   e tra il numero romano e la voce compare una riga di puntini */
+/* Al passaggio del mouse: il colore resta e tra il numero romano e la voce compare una riga di puntini
+   piccoli e radi, appoggiata sulla linea di base del testo (Enrico 21/12: niente sottolineatura) */
 .vr { align-items: baseline; }
 .vr > .num { order: 0; }
-.vr > :not(.num) { order: 2; text-decoration: underline transparent; text-decoration-thickness: .08em; text-underline-offset: .14em; transition: text-decoration-color .3s; }
-.vr::after { content: ""; order: 1; flex: 1; align-self: flex-end; margin: 0 .45em .28em; height: 0;
-  border-bottom: 1.5px dotted currentColor; transform: scaleX(0); transform-origin: right center; opacity: 0;
+.vr > :not(.num) { order: 2; }
+.vr::after { content: ""; order: 1; flex: 1; align-self: baseline; margin: 0 .45em; height: 1.2px;
+  background: radial-gradient(circle, currentColor .6px, transparent .75px) right bottom / 5px 1.2px repeat-x;
+  transform: scaleX(0); transform-origin: right center; opacity: 0;
   transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
 .voce:hover .vr::after, .fv:hover .vr::after, .voce:focus-visible .vr::after, .fv:focus-visible .vr::after { transform: scaleX(1); opacity: .9; }
-.voce:hover .vr > :not(.num), .fv:hover .vr > :not(.num), .voce:focus-visible .vr > :not(.num), .fv:focus-visible .vr > :not(.num) { text-decoration-color: currentColor; }
 
 /* Testata, ferma sullo schermo. Misure del Figma (margine 35) moltiplicate per --k */
 .testata { position: fixed; inset: 0 0 auto 0; z-index: 6; pointer-events: none; color: var(--chiaro); }
