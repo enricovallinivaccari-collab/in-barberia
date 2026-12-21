@@ -700,7 +700,7 @@
       scopriFuori = frasePronta;
       gsap.to(".sr > span", frasePronta
         ? { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }
-        : { yPercent: 110, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
+        : { yPercent: 130, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
     }
 
     // Passo 3 (frame "Homepage 4"): scendendo ancora, il video brucia dal basso verso l'alto e resta la carta.
@@ -754,7 +754,7 @@
         .add(function () { if (!eraSuVideo) apri(true, true); }, 0.8);
     } else {
       apri(false, true);
-      tl.to(".t-frase .fr > span", { yPercent: 115, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
+      tl.to(".t-frase .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
         .to(".hamburger line", { strokeDashoffset: 22, duration: 0.45, ease: "power3.in", stagger: 0.05 }, 0)
         .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
         .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
@@ -784,7 +784,7 @@
       tl.to(".t-nota .fr > span, .fv > span", { yPercent: -115, duration: 0.4, ease: "power3.in", stagger: { each: 0.03, from: "end" } }, 0)
         // il fondo si ritira verso l'alto e intanto sfuma, senza scatti
         .to(".tendina", { clipPath: "inset(0% 0% 100% 0%)", opacity: 0, y: -8, duration: 0.9, ease: "power2.inOut" }, 0.15)
-        .set(".fv > span, .t-nota .fr > span", { yPercent: 115 })
+        .set(".fv > span, .t-nota .fr > span", { yPercent: 130 })
         .set(".tendina", { visibility: "hidden" });
     }
   }
@@ -872,12 +872,12 @@
     aperta = false; apertaDaSola = false; if (tlTendina) tlTendina.kill();
     testata.classList.remove("attiva", "aperta", "su-fondo");
     gsap.set(".tendina", { visibility: "hidden" });
-    gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 115 });
-    gsap.set(".sr > span", { y: 0, yPercent: 110 });
+    gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
+    gsap.set(".sr > span", { y: 0, yPercent: 130 });
     gsap.set(".hamburger line", { strokeDashoffset: 22 });
     daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
-    gsap.set(".riga > span, .voce > span", { y: 0, yPercent: 105 });
+    gsap.set(".riga > span, .voce > span", { y: 0, yPercent: 130 });
     posaLogo();
     gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
     PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 0 }); gsap.set(p.nodi.vola, { x: 0, y: 0, rotation: 0 }); });

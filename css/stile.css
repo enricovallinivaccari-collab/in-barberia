@@ -44,7 +44,7 @@ a { color: inherit; text-decoration: none; }
 .scopri { position: absolute; left: calc(36px * var(--k)); bottom: calc(37px * var(--k)); color: var(--chiaro);
   font-family: var(--serif); font-weight: 200; font-size: calc(45px * var(--k)); line-height: 1.05; letter-spacing: -.02em; }
 .sr { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .12em; margin-bottom: -.12em; }
-.sr > span { display: block; transform: translateY(110%); }
+.sr > span { display: block; transform: translateY(130%); }
 /* La scena dà la profondità (prospettiva) per l'effetto 3D col mouse */
 .scena {
   position: fixed; inset: 0;
@@ -97,7 +97,7 @@ a { color: inherit; text-decoration: none; }
 .sotto { display: flex; flex-direction: column; gap: 20px; }
 .frase { font-family: var(--serif); font-weight: 300; font-size: 18px; line-height: 1.05; }
 .riga { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .2em; margin-bottom: -.2em; }
-.riga > span { display: block; transform: translateY(105%); }
+.riga > span { display: block; transform: translateY(130%); }
 /* Menu: numero romano in Trirong a sinistra, voce in Loos Normal Medium 18 a destra */
 .menu { display: flex; flex-direction: column; }
 .voce {
@@ -105,7 +105,7 @@ a { color: inherit; text-decoration: none; }
   font-family: var(--normale); font-weight: 500;
   font-size: 18px; line-height: 1; letter-spacing: -.36px; white-space: nowrap;
 }
-.voce > span { display: flex; justify-content: space-between; transform: translateY(105%); }
+.voce > span { display: flex; justify-content: space-between; transform: translateY(130%); }
 .num { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 /* Al passaggio del mouse (come su Shopify Editions): il colore resta, la voce si sottolinea
    e tra il numero romano e la voce compare una riga di puntini */
@@ -122,8 +122,8 @@ a { color: inherit; text-decoration: none; }
 .testata { position: fixed; inset: 0 0 auto 0; z-index: 6; pointer-events: none; color: var(--chiaro); }
 .testata.attiva .t-frase, .testata.attiva .hamburger, .testata.aperta .tendina a { pointer-events: auto; }
 .fr, .fv { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .2em; margin-bottom: -.2em; }
-.fr > span { display: inline-block; transform: translateY(115%); }
-.fv > span { display: flex; justify-content: space-between; transform: translateY(115%); }
+.fr > span { display: inline-block; transform: translateY(130%); }
+.fv > span { display: flex; justify-content: space-between; transform: translateY(130%); }
 .t-frase { position: absolute; left: calc(35px * var(--k)); top: calc(40px * var(--k)); font-size: calc(16px * var(--k)); line-height: 1.05; }
 .t-forte { font-family: var(--largo); font-weight: 700; letter-spacing: -.02em; }
 .t-corsivo { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
