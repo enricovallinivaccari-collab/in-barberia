@@ -36,14 +36,16 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body.pronto { overflow-y: auto; }
-.corsa { height: 320vh; }   /* intro + colibrì + video; poi il video si scurisce e sale il manifesto */
-.pagina { position: relative; z-index: 2; min-height: calc(2154px * var(--k) - 100vh); background: var(--carta); }
+.corsa { height: 340vh; }   /* 2 schermi: il buco apre il video (Figma "Homepage 5"-"10"); poi il video intero, che si scurisce mentre sale il manifesto */
+.pagina { position: relative; z-index: 8; min-height: calc(2154px * var(--k) - 100vh); background: var(--carta); }
 a { color: inherit; text-decoration: none; }
 
 /* Sfondo disegnato in WebGL (la scheda grafica) */
 #sfondo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
-/* Sotto a tutto la carta; sopra, il video a tutta pagina (margine 10 color Antracite 900, angoli 10) disegnato sulla tela */
-.carta { position: fixed; inset: 0; z-index: 0; background: var(--carta); }
+/* Il video a tutta pagina (margine 10 color Antracite 900, angoli 10) disegnato sulla tela. Dal 22/12 (Figma "Homepage 7"-"10")
+   sta SOPRA il cielo e la frase grande e SOTTO fiori e uccelli: la tela è trasparente fuori dal buco di nuvola.
+   Ordine dei livelli: cielo 1, frase e linee 2, video 3, fiori e uccelli 4, manifesto 5-7, pagina color carta 8, testata 10 */
+.carta { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .video { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: cover; border-radius: 10px; opacity: 0; }
 .carta.senza-gl .video { opacity: 1; box-shadow: 0 0 0 10px var(--antracite-900); }   /* piano B senza WebGL: anche qui il margine è antracite */
 .tela-video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -60,8 +62,9 @@ a { color: inherit; text-decoration: none; }
   position: fixed; inset: 0; pointer-events: none;   /* qui dentro non c'è niente da cliccare: i clic passano al manifesto */
   perspective: 1400px;
   overflow: hidden;
-  z-index: 3;
+  z-index: 4;
 }
+.scena-sotto { z-index: 2; }
 .palco {
   position: absolute; left: 50%; top: 50%;
   width: 1440px; height: 810px;
@@ -72,17 +75,12 @@ a { color: inherit; text-decoration: none; }
 /* Ogni pezzo: posizione > parallasse > entrata > fluttuazione > immagine ruotata */
 .pezzi { position: absolute; inset: 0; z-index: 1; }
 .pezzo { position: absolute; pointer-events: none; }
-.bacio {
-  position: absolute; left: 722px; top: 367px; width: 460px; height: 460px; z-index: 2;
-  border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background: radial-gradient(circle, rgba(255,250,235,1) 0%, rgba(255,240,202,.85) 12%, rgba(255,240,202,.25) 34%, rgba(255,240,202,0) 62%);
-}
 .pezzo > div, .pezzo > div > div, .pezzo > div > div > div { position: absolute; inset: 0; will-change: transform; }
 .pezzo img { position: absolute; left: 50%; top: 50%; display: block; max-width: none; user-select: none; }
 .ent { opacity: 0; }
 
 /* Linee di costruzione */
-.linee { position: absolute; inset: 0; z-index: 4; width: 1440px; height: 810px; overflow: visible; pointer-events: none; }
+.linee { position: absolute; inset: 0; z-index: 1; width: 1440px; height: 810px; overflow: visible; pointer-events: none; }
 .linee circle, .linee ellipse, .linee line, .linee rect {
   fill: none;
   stroke: rgba(232, 232, 224, .25);           /* Carta 100. Nel Figma sono 0,1 px pieni: qui 0,4 px al 25%, stesso peso ma più stabili */
@@ -93,10 +91,10 @@ a { color: inherit; text-decoration: none; }
    Righe 1-2: Loos Wide ExtraLight 120, interlinea 0,9, spaziatura -3%. Righe 3-4: Trirong ExtraLight corsivo 120, spaziatura -5%.
    Tutto maiuscolo, Carta 100. Il kit web ha Loos Wide solo 400 e 700: finché non si aggiunge l'ExtraLight (peso 100 su Adobe Fonts)
    il browser mostra il Regular, più pesante. Ogni parola è una "finestra" chiusa sotto: le lettere ci salgono dentro. */
-.frasona { position: absolute; inset: 0; z-index: 3; pointer-events: none; color: var(--carta-100); font-weight: inherit; }
+.frasona { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: var(--carta-100); font-weight: inherit; }
 .fg-riga { position: absolute; white-space: nowrap; font-size: 120px; line-height: .9; text-transform: uppercase; }
-.fg-riga:nth-child(1) { left: 280px; top: 207px; }
-.fg-riga:nth-child(2) { left: 387px; top: 307px; }
+.fg-riga:nth-child(1) { left: 330px; top: 207px; }
+.fg-riga:nth-child(2) { left: 423px; top: 307px; }
 .fg-riga:nth-child(3) { left: 450px; top: 409px; }
 .fg-riga:nth-child(4) { left: 356px; top: 517px; }
 .fg-largo { font-family: var(--largo); font-weight: 100; letter-spacing: -.03em; }
@@ -122,7 +120,7 @@ a { color: inherit; text-decoration: none; }
 /* SCROLL in basso al centro (Figma "Homepage 5", 204:2097, 22/12): Loos Wide Regular 18, spaziatura 10%, Carta 100;
    12 sotto la linea di 1 px che scende fino al bordo (70 px visibili). La linea è una traccia al 30% e dentro scorre una goccia piena,
    dall'alto verso il basso, ogni 1,8 s (valori misurati su dwell.au) */
-.scroll-giu { position: fixed; left: 50%; bottom: 0; z-index: 5; transform: translateX(-50%); color: var(--carta-100); pointer-events: none; }
+.scroll-giu { position: fixed; left: 50%; bottom: 0; z-index: 9; transform: translateX(-50%); color: var(--carta-100); pointer-events: none; }
 .sg-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(12px * var(--k)); visibility: hidden; opacity: 0; }
 .sg-testo { font-family: var(--largo); font-weight: 400; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
 .sg-linea { position: relative; width: 1px; height: calc(70px * var(--k)); overflow: hidden; background: rgba(232, 232, 224, .3); }
@@ -131,7 +129,7 @@ a { color: inherit; text-decoration: none; }
 @keyframes goccia { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 
 /* Testata, ferma sullo schermo. Misure del Figma (margine 35) moltiplicate per --k */
-.testata { position: fixed; inset: 0 0 auto 0; z-index: 6; pointer-events: none; color: var(--carta-100); transition: color .5s; }
+.testata { position: fixed; inset: 0 0 auto 0; z-index: 10; pointer-events: none; color: var(--carta-100); transition: color .5s; }
 /* sopra al video la testata è Neutro 100 (Figma "Homepage 3") */
 .testata.su-fondo { color: var(--neutro-100); }
 .testata.attiva .t-frase, .testata.attiva .hamburger, .testata.aperta .tendina { pointer-events: auto; }
@@ -174,7 +172,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Pulsante provvisorio */
 .rivedi {
-  position: fixed; right: 16px; bottom: 16px; z-index: 10;
+  position: fixed; right: 16px; bottom: 16px; z-index: 11;
   font: 400 12px/1 var(--largo); letter-spacing: .04em; color: rgba(255,255,255,.75);
   background: rgba(55,58,54,.55); border: 1px solid rgba(255,255,255,.35); border-radius: 2px;
   padding: 8px 10px; cursor: pointer; opacity: 0; transition: opacity .4s;
