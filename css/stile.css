@@ -123,6 +123,17 @@ a { color: inherit; text-decoration: none; }
   transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
 .voce:hover .vr::after, .fv:hover .vr::after, .voce:focus-visible .vr::after, .fv:focus-visible .vr::after { transform: scaleX(1); opacity: .9; }
 
+/* SCROLL in basso al centro (Figma 198:1896): Loos Wide Medium 16, spaziatura 10%, Carta 100; 12 sotto la linea di 1 px
+   che scende fino al bordo (54 px visibili). La linea è una traccia al 30% e dentro scorre una goccia piena,
+   dall'alto verso il basso, ogni 1,8 s (valori misurati su dwell.au) */
+.scroll-giu { position: fixed; left: 50%; bottom: 0; z-index: 5; transform: translateX(-50%); color: var(--carta-100); pointer-events: none; }
+.sg-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(12px * var(--k)); visibility: hidden; opacity: 0; }
+.sg-testo { font-family: var(--largo); font-weight: 500; font-size: calc(16px * var(--k)); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
+.sg-linea { position: relative; width: 1px; height: calc(54px * var(--k)); overflow: hidden; background: rgba(232, 232, 224, .3); }
+.sg-linea::after { content: ""; position: absolute; inset: 0; background: currentColor; transform: translateY(-100%);
+  animation: goccia 1.8s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes goccia { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
 /* Testata, ferma sullo schermo. Misure del Figma (margine 35) moltiplicate per --k */
 .testata { position: fixed; inset: 0 0 auto 0; z-index: 6; pointer-events: none; color: var(--carta-100); transition: color .5s; }
 /* sopra al video la testata è Neutro 100 (Figma "Homepage 3") */
@@ -179,6 +190,7 @@ body.pronto .rivedi { opacity: 1; }
   .ent, .tr > span { opacity: 1 !important; }
   .riga > span, .voce > span, .sr > span { transform: none !important; }
   .velo, .testata.aperta .velo { transition: none; }
+  .sg-linea::after { animation: none; transform: none; }   /* linea piena e ferma, come nel Figma */
 }
 
 /* Scroll morbido (Lenis): regole richieste dalla libreria */
