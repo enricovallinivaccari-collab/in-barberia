@@ -19,6 +19,8 @@
   /* Colori dell'intro presi dalle variabili del Figma (21/12, sezione "Homepage-load & animation") */
   --antracite-900: #272A26;     /* fondo del caricamento e del video prima che parta */
   --carta-100: #E8E8E0;         /* logo, linee, frase grande, testata e menu sulle nuvole */
+  --carta-25: #FAFAF8;          /* Carta 25: il fondo della sezione Craftsmanship (Figma 167:167, 22/12) */
+  --verde-300: #AAC0BB;         /* Verde profondo 300: le linee sopra i quattro passaggi di Craftsmanship */
   --bronzo-200: #F6CE87;        /* Giallo bronzo 200: le parole in corsivo del manifesto (Figma "Homepage 6") */
   --neutro-100: #E5E1E6;        /* testata sopra al video */
   --k: 1;                       /* quanto è grande lo schermo rispetto al frame Figma (1440): lo imposta intro.js */
