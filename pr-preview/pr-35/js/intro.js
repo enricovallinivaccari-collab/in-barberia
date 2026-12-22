@@ -538,8 +538,7 @@
   var MRAGGI = pendenze(RAGGI);
   // di quanto si sposta di lato ogni riga quando il diametro del buco è 554 (frame 7-8) e 1191 (frame 9-10)
   var RIGHE_DX = [[-144, -291], [206, 465], [-274, -544], [192, 391]];
-  var scopri = $("#scopri"), manifestoFrase = document.querySelector(".m-frase");
-  var righeScopri = Array.prototype.slice.call(document.querySelectorAll(".sr"));
+  var manifestoFrase = document.querySelector(".m-frase");
   var scrollGiu = $("#scrollGiu");
   var P = 0, scrollAttivo = false, videoParte = false, mSu = false;
 
@@ -590,18 +589,10 @@
     else if (inAlto && apre < 0.85) vaiInAlto(false);
     testata.classList.toggle("su-fondo", apre > 0.6);
 
-    // la frase sul video sale appena il video è tutto scoperto
-    var frasePronta = P > APRE + 0.08;
-    if (frasePronta !== scopriFuori) {
-      scopriFuori = frasePronta;
-      gsap.to(".sr > span", frasePronta
-        ? { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.08, overwrite: true }
-        : { yPercent: 130, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
-    }
-
     // Passo 3 (Figma "Homepage 6", "11", "12", "13"), come su lxlcreative.co.uk: il video resta fermo e, mentre passa
     // il primo schermo (vuoto) del manifesto, si scurisce fino al 60% di Antracite 900 (velo .carta::after; lxlcreative
-    // arriva al 50% di nero) e la frase sul video svanisce. Poi da sotto sale il testo del manifesto e scorre sopra il video.
+    // arriva al 50% di nero). Poi da sotto sale il testo del manifesto e scorre sopra il video.
+    // La frase "Discover the people..." sul video non c'è più (Enrico 22/12).
     var hs = innerHeight, mt = manifestoEl ? manifestoEl.getBoundingClientRect().top : 9e9;
     var pt = paginaEl ? paginaEl.getBoundingClientRect().top : 9e9;
     var scuro = 0.6 * dolce(tratto(hs, 0.15 * hs, mt));
@@ -610,7 +601,6 @@
       cartaEl.style.setProperty("--scuro", scuro.toFixed(3));
       if (mSfuma) mSfuma.style.opacity = (scuro / 0.6).toFixed(3);   // la sfumatura in basso arriva con lo scuro
     }
-    scopri.style.opacity = (1 - dolce(tratto(0.95 * hs, 0.55 * hs, mt))).toFixed(3);
     // il bottone "Find your starting point" compare fermo in basso quando il testo comincia a salire (Figma "Homepage 11")
     var su = !!manifestoFrase && manifestoFrase.getBoundingClientRect().top < hs * 0.97;
     if (su !== mSu) { mSu = su; document.body.classList.toggle("m-su", su); }
@@ -624,7 +614,7 @@
   }
 
   // L'entrata della testata (su = true) e il ritorno (su = false)
-  var inAlto = false, tlAlto = null, scuroPrima = -1, scopriFuori = false;
+  var inAlto = false, tlAlto = null, scuroPrima = -1;
   function vaiInAlto(su) {
     inAlto = su;
     if (tlAlto) tlAlto.kill();
@@ -753,13 +743,11 @@
     linee.forEach(function (l) { l.style.strokeDashoffset = l.dataset.lung; l.style.opacity = 1; });
     document.querySelectorAll("[data-mescola]").forEach(function (el) { if (el.dataset.testo) el.textContent = el.dataset.testo; });
     gsap.set(tutteLettere, { y: 0, yPercent: 110 });
-    inAlto = false; scuroPrima = -1; scopriFuori = false; mSu = false; document.body.classList.remove("m-su"); if (tlAlto) tlAlto.kill();
+    inAlto = false; scuroPrima = -1; mSu = false; document.body.classList.remove("m-su"); if (tlAlto) tlAlto.kill();
     aperta = false; apertaDaSola = false; if (tlTendina) tlTendina.kill();
     testata.classList.remove("attiva", "aperta", "su-fondo");
     gsap.set(".tendina", { visibility: "hidden" });
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
-    gsap.set(".sr > span", { y: 0, yPercent: 130 });
-    righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".sg-dentro", { autoAlpha: 0, y: 12 });
     posaLogo();
     gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
