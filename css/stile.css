@@ -1,6 +1,7 @@
 /* In Barberia · sito-v3 · intro in stile "Editions"
    Misure prese dal Figma: frame "Load" e "Homepage", 1440 x 810. */
 
+@font-face { font-family: "Trirong"; font-style: italic; font-weight: 200; font-display: swap; src: url(../fonts/trirong-latin-200-italic.woff2) format("woff2"); }
 @font-face { font-family: "Trirong"; font-style: italic; font-weight: 300; font-display: swap; src: url(../fonts/trirong-latin-300-italic.woff2) format("woff2"); }
 @font-face { font-family: "Trirong"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/trirong-latin-400-italic.woff2) format("woff2"); }
 @font-face { font-family: "Trirong"; font-style: normal; font-weight: 200; font-display: swap; src: url(../fonts/trirong-latin-200-normal.woff2) format("woff2"); }
@@ -17,7 +18,8 @@
   --chiaro: #F3F3ED;            /* Carta 50: testi chiari della pagina carta (bottoni pieni, didascalie) */
   /* Colori dell'intro presi dalle variabili del Figma (21/12, sezione "Homepage-load & animation") */
   --antracite-900: #272A26;     /* fondo del caricamento e del video prima che parta */
-  --carta-100: #E8E8E0;         /* logo, linee, riquadro, testata e menu sulle nuvole */
+  --carta-100: #E8E8E0;         /* logo, linee, frase grande, testata e menu sulle nuvole */
+  --bronzo-200: #F6CE87;        /* Giallo bronzo 200: le parole in corsivo del manifesto (Figma "Homepage 6") */
   --neutro-100: #E5E1E6;        /* testata sopra al video */
   --k: 1;                       /* quanto è grande lo schermo rispetto al frame Figma (1440): lo imposta intro.js */
   --largo: "loos-wide", "Archivo", sans-serif;
@@ -34,7 +36,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 body.pronto { overflow-y: auto; }
-.corsa { height: 320vh; }   /* intro + colibrì + video; poi la pagina color carta sale e il video brucia seguendo il suo bordo */
+.corsa { height: 320vh; }   /* intro + colibrì + video; poi il video si scurisce e sale il manifesto */
 .pagina { position: relative; z-index: 2; min-height: calc(2154px * var(--k) - 100vh); background: var(--carta); }
 a { color: inherit; text-decoration: none; }
 
@@ -45,7 +47,7 @@ a { color: inherit; text-decoration: none; }
 .video { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: cover; border-radius: 10px; opacity: 0; }
 .carta.senza-gl .video { opacity: 1; box-shadow: 0 0 0 10px var(--antracite-900); }   /* piano B senza WebGL: anche qui il margine è antracite */
 .tela-video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* Il velo che scurisce il video (e la frase) mentre sale il manifesto antracite: l'opacità la dà intro.js in --scuro */
+/* Il velo che scurisce il video (e la frase) prima che salga il manifesto: l'opacità la dà intro.js in --scuro */
 .carta::after { content: ""; position: absolute; inset: 0; background: var(--antracite-900); opacity: var(--scuro, 0); pointer-events: none; }
 /* La frase sul video (Figma 157:129, 22/12): Loos Wide Black 45, Carta 100 (prima giallo bronzo), interlinea 1,15, in basso a sinistra.
    Il kit web ha Loos Wide solo 400 e 700: finché non si aggiunge il Black, il browser mostra il Bold */
@@ -55,7 +57,7 @@ a { color: inherit; text-decoration: none; }
 .sr > span { display: block; transform: translateY(130%); }
 /* La scena dà la profondità (prospettiva) per l'effetto 3D col mouse */
 .scena {
-  position: fixed; inset: 0;
+  position: fixed; inset: 0; pointer-events: none;   /* qui dentro non c'è niente da cliccare: i clic passano al manifesto */
   perspective: 1400px;
   overflow: hidden;
   z-index: 3;
@@ -86,33 +88,25 @@ a { color: inherit; text-decoration: none; }
   stroke: rgba(232, 232, 224, .25);           /* Carta 100. Nel Figma sono 0,1 px pieni: qui 0,4 px al 25%, stesso peso ma più stabili */
   stroke-width: calc(.4px / var(--s, 1));     /* 0,4 px veri su ogni schermo, anche quando il palco si ingrandisce */
 }
-.linee .cornice { stroke: var(--carta-100); stroke-width: .8; }
 
-/* Riquadro centrale (Figma 87:550, 21/12: 320 x 380, bordo 0,8, padding 12 + bordo, al centro del frame) */
-.riquadro {
-  position: absolute; left: 560px; top: 215px; width: 320px; height: 380px;
-  padding: 12.8px; color: var(--carta-100);
-  display: flex; flex-direction: column; justify-content: space-between;
-  z-index: 3;
-}
-/* Titolo: "Bespoke eyewear." in Loos Wide Bold 24, "Handcrafted around you." in Trirong Light corsivo 24, interlinea 1,2.
-   Ogni riga ha la sua "finestra" (.tr) da cui esce verso l'alto */
-.titolo { font-family: var(--largo); font-weight: 700; font-size: 24px; line-height: 1.2; letter-spacing: -.48px; }
-.tr { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .16em; margin-bottom: -.16em; }
-.tr-c { font-family: var(--serif); font-style: italic; font-weight: 300; letter-spacing: -.48px; }
-.tr > span { display: block; opacity: 0; }
+/* La frase grande (Figma "Homepage 5", 204:2046, 22/12), nelle coordinate del frame 1440 x 810.
+   Righe 1-2: Loos Wide ExtraLight 120, interlinea 0,9, spaziatura -3%. Righe 3-4: Trirong ExtraLight corsivo 120, spaziatura -5%.
+   Tutto maiuscolo, Carta 100. Il kit web ha Loos Wide solo 400 e 700: finché non si aggiunge l'ExtraLight (peso 100 su Adobe Fonts)
+   il browser mostra il Regular, più pesante. Ogni parola è una "finestra" chiusa sotto: le lettere ci salgono dentro. */
+.frasona { position: absolute; inset: 0; z-index: 3; pointer-events: none; color: var(--carta-100); font-weight: inherit; }
+.fg-riga { position: absolute; white-space: nowrap; font-size: 120px; line-height: .9; text-transform: uppercase; }
+.fg-riga:nth-child(1) { left: 280px; top: 207px; }
+.fg-riga:nth-child(2) { left: 387px; top: 307px; }
+.fg-riga:nth-child(3) { left: 450px; top: 409px; }
+.fg-riga:nth-child(4) { left: 356px; top: 517px; }
+.fg-largo { font-family: var(--largo); font-weight: 100; letter-spacing: -.03em; }
+.fg-corsivo { font-family: var(--serif); font-style: italic; font-weight: 200; letter-spacing: -.05em; }
+.fg-par, .fg-va { display: block; will-change: transform; }
+/* la finestra taglia solo sotto (sopra e ai lati lascia respirare il corsivo) */
+.fg-p { display: inline-block; clip-path: inset(-40% -30% 0 -30%); }
+.fg-c { display: inline-block; transform: translateY(110%); }
 
-.sotto { display: flex; flex-direction: column; gap: 20px; }
-.riga { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .2em; margin-bottom: -.2em; }
-.riga > span { display: block; transform: translateY(130%); }
-/* Menu: numero romano in Trirong a sinistra, voce in Loos Wide Bold 18 a destra (Figma 21/12) */
-.menu { display: flex; flex-direction: column; }
-.voce {
-  display: block; overflow: hidden; padding-bottom: .2em; margin-bottom: -.2em;
-  font-family: var(--largo); font-weight: 700;
-  font-size: 18px; line-height: 1; letter-spacing: -.36px; white-space: nowrap;
-}
-.voce > span { display: flex; justify-content: space-between; transform: translateY(130%); }
+/* Menu a tendina: numero romano in Trirong a sinistra */
 .num { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 /* Al passaggio del mouse: il colore resta e tra il numero romano e la voce compare una riga di puntini
    piccoli e radi, appoggiata sulla linea di base del testo (Enrico 21/12: niente sottolineatura) */
@@ -123,15 +117,15 @@ a { color: inherit; text-decoration: none; }
   background: radial-gradient(circle, currentColor .8px, transparent .95px) right bottom / 3.75px 1.6px repeat-x;
   transform: scaleX(0); transform-origin: right center; opacity: 0;
   transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
-.voce:hover .vr::after, .fv:hover .vr::after, .voce:focus-visible .vr::after, .fv:focus-visible .vr::after { transform: scaleX(1); opacity: .9; }
+.fv:hover .vr::after, .fv:focus-visible .vr::after { transform: scaleX(1); opacity: .9; }
 
-/* SCROLL in basso al centro (Figma 198:1896): Loos Wide Medium 16, spaziatura 10%, Carta 100; 12 sotto la linea di 1 px
-   che scende fino al bordo (54 px visibili). La linea è una traccia al 30% e dentro scorre una goccia piena,
+/* SCROLL in basso al centro (Figma "Homepage 5", 204:2097, 22/12): Loos Wide Regular 18, spaziatura 10%, Carta 100;
+   12 sotto la linea di 1 px che scende fino al bordo (70 px visibili). La linea è una traccia al 30% e dentro scorre una goccia piena,
    dall'alto verso il basso, ogni 1,8 s (valori misurati su dwell.au) */
 .scroll-giu { position: fixed; left: 50%; bottom: 0; z-index: 5; transform: translateX(-50%); color: var(--carta-100); pointer-events: none; }
 .sg-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(12px * var(--k)); visibility: hidden; opacity: 0; }
-.sg-testo { font-family: var(--largo); font-weight: 500; font-size: calc(16px * var(--k)); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
-.sg-linea { position: relative; width: 1px; height: calc(54px * var(--k)); overflow: hidden; background: rgba(232, 232, 224, .3); }
+.sg-testo { font-family: var(--largo); font-weight: 400; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
+.sg-linea { position: relative; width: 1px; height: calc(70px * var(--k)); overflow: hidden; background: rgba(232, 232, 224, .3); }
 .sg-linea::after { content: ""; position: absolute; inset: 0; background: currentColor; transform: translateY(-100%);
   animation: goccia 1.8s cubic-bezier(.45, 0, .55, 1) infinite; }
 @keyframes goccia { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
@@ -189,8 +183,8 @@ a { color: inherit; text-decoration: none; }
 body.pronto .rivedi { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ent, .tr > span { opacity: 1 !important; }
-  .riga > span, .voce > span, .sr > span { transform: none !important; }
+  .ent { opacity: 1 !important; }
+  .riga > span, .sr > span, .fg-c { transform: none !important; }
   .velo, .testata.aperta .velo { transition: none; }
   .sg-linea::after { animation: none; transform: none; }   /* linea piena e ferma, come nel Figma */
 }

@@ -50,19 +50,22 @@
 .ap { opacity: 0; transform: translateY(calc(40px * var(--k))); transition: opacity 1s ease, transform 1.2s cubic-bezier(.16, 1, .3, 1); }
 .ap.visto { opacity: 1; transform: none; }
 
-/* ---------- 1 · Manifesto su Antracite 900 (Figma 167:11, 22/12) ----------
-   Fondo Antracite 900 a tutta larghezza, 180 sopra e sotto, 48 ai lati; testo Trirong Light 64 Carta 100,
-   rientro 3,2 em; sotto, a 48, il bottone "Find your starting point" (Carta 100, testo verde, Loos Wide Regular 18).
-   Sopra la sezione una sfumatura alta il 40% dello schermo porta il video all'antracite senza un bordo netto
-   (come all'inizio di dwell.au); il video intanto si scurisce (vedi "--scuro" in intro.js). */
-.p-manifesto { position: relative; margin: 0 calc(-1 * var(--m)); padding: calc(180px * var(--k)) var(--m);
-  display: flex; flex-direction: column; align-items: center; gap: calc(48px * var(--k));
-  background: var(--antracite-900); color: var(--carta-100); }
-.p-manifesto::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 40vh; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(39, 42, 38, 0), rgba(39, 42, 38, .45) 45%, rgba(39, 42, 38, .85) 78%, var(--antracite-900)); }
-.testone { width: 100%; font-weight: 300; font-size: calc(64px * var(--k)); line-height: 1.04; letter-spacing: -.025em; text-indent: 3.2em; }
-.testone .w { opacity: .14; transition: opacity .25s linear; }
-.testone .w.on { opacity: 1; }
+/* ---------- 1 · Manifesto sul video che si scurisce (Figma "Homepage 6", 216:191, 22/12), come su lxlcreative.co.uk ----------
+   La sezione è trasparente e sta prima della pagina color carta: sotto si vede il video fermo.
+   Il primo schermo è vuoto: lì il video si scurisce (intro.js, "--scuro"); poi sale la frase e scorre normale.
+   Frase: Loos Wide Regular 48, interlinea 1,1, spaziatura -1,6, Carta 100, centrata, larga 508;
+   "freedom" e "Venice" in Trirong Light corsivo, Giallo bronzo 200. Il bottone sta 110 sotto la frase.
+   In basso una sfumatura antracite alta il 20% dello schermo (lxlcreative: 156 px su 779) resta ferma sullo schermo
+   e compare insieme allo scuro (intro.js), così il testo nasce dal buio. */
+.manifesto { position: relative; z-index: 2; color: var(--carta-100); }
+.manifesto::before { content: ""; display: block; height: 100vh; }
+.m-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(110px * var(--k)); padding-bottom: 45vh; }
+.m-frase { width: calc(508px * var(--k)); text-align: center; font-family: var(--largo); font-weight: 400;
+  font-size: calc(48px * var(--k)); line-height: 1.1; letter-spacing: calc(-1.6px * var(--k)); }
+.m-frase em { font-family: var(--serif); font-style: italic; font-weight: 300; color: var(--bronzo-200); }
+.m-sfuma { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; height: 20vh; pointer-events: none; opacity: 0;
+  background: linear-gradient(to top, var(--antracite-900), rgba(39, 42, 38, 0)); }
+body.coperto .m-sfuma { display: none; }
 .bottone-carta { display: inline-flex; align-items: center; justify-content: center; height: calc(42px * var(--k)); padding: 0 calc(18px * var(--k)) calc(2px * var(--k));
   border: 1px solid var(--carta-100); border-radius: 999px; background: var(--carta-100); color: var(--verde);
   font-family: var(--largo); font-weight: 400; font-size: calc(18px * var(--k)); line-height: 1; white-space: nowrap; }
@@ -174,7 +177,7 @@
   .p-titolo { font-size: 40px; text-align: left; }
   .p-due { flex-direction: column; align-items: flex-start; }
   .filtri { justify-content: flex-start; }
-  .testone { font-size: 34px; text-indent: 1.5em; }
+  .m-frase { width: calc(100% - 32px); font-size: 32px; letter-spacing: -1px; }
   .detto { font-size: 24px; }
   .detto.grande { font-size: 32px; margin: 70px 0 50px; }
   .testo { font-size: 20px; }
@@ -201,11 +204,10 @@
   .piede-fondo a { margin: 0 20px 0 0; }
 }
 
-/* Quando la parte color carta della pagina (dopo il manifesto antracite) arriva sotto la testata, la testata prende un fondo carta,
+/* Quando la parte color carta della pagina (dopo il manifesto) arriva sotto la testata, la testata prende un fondo carta,
    così titolo, logo e hamburger non si sovrappongono ai contenuti che scorrono sotto */
 .testata::before { content: ""; position: absolute; inset: 0 0 auto 0; height: calc(92px * var(--k)); background: var(--carta); opacity: 0; transition: opacity .5s, background-color .5s; z-index: -1; pointer-events: none; }
-.testata.su-antracite::before { opacity: 1; background: var(--antracite-900); }
 .testata.su-carta::before { opacity: 1; }
-/* sulla carta frase, logo e Menu diventano verdi (sopra l'antracite restano chiari) */
+/* sulla carta frase, logo e Menu diventano verdi (sopra il video restano chiari) */
 .testata.su-carta { color: var(--verde); }
 @media (max-width: 800px) { .testata::before { height: 72px; } }

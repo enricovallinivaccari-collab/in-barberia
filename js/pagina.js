@@ -76,7 +76,7 @@
   });
 
   // Cose legate allo scorrimento, una volta per fotogramma
-  var testata = document.getElementById("testata"), manifesto = pagina.querySelector(".p-manifesto");
+  var testata = document.getElementById("testata");
   var foto = pagina.querySelector(".foto-larga"), ritratto = pagina.querySelector(".chi-foto img");
   var k = 1;
   function misura() { k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--k")) || 1; }
@@ -84,13 +84,9 @@
   function tra(a, b, x) { return Math.min(1, Math.max(0, (x - a) / (b - a))); }
   function giro() {
     var h = innerHeight;
-    // sotto la testata passa prima il manifesto antracite (fondo antracite, testi chiari), poi la carta
-    // (fondo carta, testi verdi): così i testi che scorrono non si sovrappongono a frase, logo e Menu
-    if (testata) {
-      var riga = 92 * k, rm = manifesto ? manifesto.getBoundingClientRect() : null;
-      testata.classList.toggle("su-carta", (rm ? rm.bottom : pagina.getBoundingClientRect().top) < riga);
-      testata.classList.toggle("su-antracite", !!rm && rm.top < riga && rm.bottom >= riga);
-    }
+    // quando la carta arriva sotto la testata, la testata prende il fondo carta e i testi verdi
+    // (sopra il video e il manifesto resta trasparente e chiara, come su lxlcreative.co.uk)
+    if (testata) testata.classList.toggle("su-carta", pagina.getBoundingClientRect().top < 92 * k);
     parole.forEach(function (p) {
       var r = p.el.getBoundingClientRect();
       var t = calmo ? 1 : tra(h * 0.85, h * 0.25 - r.height * 0.5, r.top);

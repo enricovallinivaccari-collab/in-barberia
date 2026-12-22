@@ -2,7 +2,7 @@
    Ordine: 1) linee che si compongono e il logo che compare al centro
            2) lo sfondo di nuvole si accende come carta che brucia, con un bordo di luce
            3) fiori e uccelli entrano dai bordi, sfocati, e si posano al loro posto
-           4) il logo sale in alto, nel riquadro compaiono titolo, frase e menu
+           4) il logo sale in alto ed entra la frase grande, lettera per lettera (Figma "Homepage 5", 22/12)
            5) il mouse sposta i livelli a velocità diverse: effetto 3D (parallasse)
    Le posizioni dei pezzi sono quelle del frame Figma "Homepage" (1440 x 810). */
 (function () {
@@ -44,7 +44,7 @@
 
   var $ = function (s) { return document.querySelector(s); };
   var palco = $("#palco"), contenitore = $("#pezzi"), canvas = $("#sfondo");
-  var titolo = $("#titolo"), logo = $("#logo"), testata = $("#testata"), hamburger = $("#hamburger");
+  var frasona = $("#frasona"), logo = $("#logo"), testata = $("#testata"), hamburger = $("#hamburger");
 
   /* ---------- 1. Scala del palco: copre lo schermo come "object-fit: cover" ---------- */
   var scala = 1;
@@ -131,8 +131,22 @@
     }
   }
 
-  /* Il riquadro, le linee e il logo si muovono poco: sono "vicini al vetro" */
-  livelli.push({ el: $("#riquadro"), prof: 0.12, x: 0, y: 0 });
+  /* La frase grande (Figma "Homepage 5", 22/12): ogni parola diventa una finestra chiusa sotto (.fg-p) e ogni lettera (.fg-c)
+     ci sale dentro, come su tengilemalamala.com. Ogni riga ha la sua profondità per il mouse: si muovono poco,
+     ma un po' più del vecchio riquadro, e ognuna in modo diverso, così la frase prende spessore tra fiori e uccelli. */
+  var righeFrase = Array.prototype.slice.call(document.querySelectorAll(".fg-riga"));
+  var vaFrase = righeFrase.map(function (r) { return r.querySelector(".fg-va"); });
+  var lettereRighe = vaFrase.map(function (va) {
+    va.innerHTML = va.textContent.split(" ").map(function (w) {
+      return '<span class="fg-p">' + w.split("").map(function (c) { return '<span class="fg-c">' + c + "</span>"; }).join("") + "</span>";
+    }).join(" ");
+    va.setAttribute("aria-hidden", "true");
+    return Array.prototype.slice.call(va.querySelectorAll(".fg-c"));
+  });
+  var tutteLettere = [].concat.apply([], lettereRighe);
+  [0.16, 0.22, 0.28, 0.34].forEach(function (prof, i) { livelli.push({ el: righeFrase[i].querySelector(".fg-par"), prof: prof, x: 0, y: 0 }); });
+
+  /* Le linee si muovono poco: sono "vicine al vetro" */
   livelli.push({ el: $("#linee"), prof: 0.06, x: 0, y: 0 });
 
   /* Valori della nuvola (si regolano col pannello: aggiungi ?nuvola all'indirizzo) */
@@ -400,7 +414,7 @@
   var t0 = performance.now();
   // Quando la pagina color carta copre tutto lo schermo, cielo, video e palco non si vedono più:
   // li nascondiamo e smettiamo di disegnarli, così lo scorrimento resta fluido (prima pesava 3-4 volte di più).
-  var paginaEl = document.getElementById("pagina"), eraCoperto = false;
+  var paginaEl = document.getElementById("pagina"), manifestoEl = document.querySelector(".manifesto"), mSfuma = document.getElementById("mSfuma"), eraCoperto = false;
   function ciclo(now) {
     var t = (now - t0) / 1000;
     var coperto = !!paginaEl && paginaEl.getBoundingClientRect().top <= 0;
@@ -458,9 +472,9 @@
      0    → 1    i due colibrì volano uno verso l'altro (posizioni del frame Figma "Homepage-scroll")
      1    → 1.25 si toccano il becco: un lampo di luce
      1.25 → 2.4  dal becco si apre un buco che brucia le nuvole: sotto c'è il video;
-                  gli altri pezzi si allontanano e rimpiccioliscono, i colibrì volano verso di noi;
-                  titolo, frase e menu lasciano il riquadro per la testata in alto
-     2.1  → 3.0  il video a tutta pagina brucia dal basso verso l'alto e resta la carta */
+                  gli altri pezzi si allontanano e rimpiccioliscono, i colibrì volano verso di noi
+     intanto      la frase grande sale a metà velocità e le sue righe si allargano (tengilemalamala.com)
+     poi          il video resta fermo, si scurisce e da sotto sale il manifesto (lxlcreative.co.uk) */
   // Tre versioni del passaggio:
   //  - "film" (predefinita): la danza vera fatta con Artlist, 144 fotogrammi che lo scroll manda avanti e indietro
   //  - "giro": la danza calcolata dal codice (aggiungi ?giro all'indirizzo)
@@ -675,13 +689,19 @@
       }
     });
 
+    // La frase grande, come su tengilemalamala.com: scorrendo sale a metà velocità e le righe si allargano,
+    // la 1ª e la 3ª verso destra, la 2ª e la 4ª verso sinistra (7,5 px ogni 100 px di scroll). Svanisce col buco, come le linee.
+    var giu = P * innerHeight / scala;                     // quanto hai scrollato, in pixel del palco
+    frasona.style.transform = "translate3d(0," + (-0.5 * giu).toFixed(1) + "px,0)";
+    for (var q = 0; q < vaFrase.length; q++) vaFrase[q].style.transform = "translate3d(" + ((q % 2 ? -1 : 1) * 0.075 * giu).toFixed(1) + "px,0,0)";
+    frasona.style.opacity = (1 - dolce(tratto(0, 0.3, buco))).toFixed(3);
+
     // il lampo del bacio
     bacio.style.opacity = (lampo * (1 - buco)).toFixed(3);
     bacio.style.transform = "translate(-50%,-50%) scale(" + (0.3 + lampo * 0.9 + buco * 2).toFixed(3) + ")";
 
-    // Passo 1 (frame "Homepage 2"): prima che la danza finisca, titolo, frase e menu lasciano il riquadro
-    // una riga alla volta; la frase piccola entra in alto a sinistra, la parola Menu sale in alto a destra
-    // e sotto si apre il menu a tendina. Parte quando superi la soglia e torna indietro se risali.
+    // Passo 1 (frame "Homepage 2"): appena scorri entra la testata: la frase piccola in alto a sinistra,
+    // la parola Menu in alto a destra e sotto si apre il menu a tendina. Torna indietro se risali.
     if (!inAlto && P > 0.3) vaiInAlto(true);
     else if (inAlto && P < 0.2) vaiInAlto(false);
 
@@ -702,21 +722,20 @@
         : { yPercent: 130, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
     }
 
-    // Passo 3 (Figma 167:11, 22/12): scendendo ancora sale il manifesto su Antracite 900 e il video ci sfuma dentro,
-    // come all'inizio di dwell.au (non più la nuvola): sopra la sezione c'è una sfumatura alta il 40% dello schermo
-    // (pagina.css, .p-manifesto::before) e intanto tutto il video si scurisce fino al 70% (velo .carta::after).
-    // La frase sul video sale appena sopra il bordo della sezione. La testata resta chiara sopra l'antracite
-    // e diventa verde quando arriva la carta (pagina.js, classe su-carta).
-    var hs = innerHeight, pt = paginaEl ? paginaEl.getBoundingClientRect().top : 9e9;
-    var scuro = 0.7 * dolce(tratto(hs, 0.15 * hs, pt));
+    // Passo 3 (Figma "Homepage 6", 216:191, 22/12), come su lxlcreative.co.uk: il video resta fermo e, mentre passa
+    // il primo schermo (vuoto) del manifesto, si scurisce fino al 60% di Antracite 900 (velo .carta::after; lxlcreative
+    // arriva al 50% di nero) e la frase sul video svanisce. Poi da sotto sale il testo del manifesto e scorre sopra il video.
+    var hs = innerHeight, mt = manifestoEl ? manifestoEl.getBoundingClientRect().top : 9e9;
+    var pt = paginaEl ? paginaEl.getBoundingClientRect().top : 9e9;
+    var scuro = 0.6 * dolce(tratto(hs, 0.15 * hs, mt));
     if (Math.abs(scuro - scuroPrima) > 0.001 || (scuro === 0 && scuroPrima !== 0)) {
       scuroPrima = scuro;
       cartaEl.style.setProperty("--scuro", scuro.toFixed(3));
+      if (mSfuma) mSfuma.style.opacity = (scuro / 0.6).toFixed(3);   // la sfumatura in basso arriva con lo scuro
     }
-    var fondoScopri = hs - 37 * Math.max(0.8, Math.min(1.6, innerWidth / W));
-    scopri.style.transform = "translateY(" + Math.min(0, pt - 0.21 * hs - fondoScopri).toFixed(1) + "px)";
+    scopri.style.opacity = (1 - dolce(tratto(0.95 * hs, 0.55 * hs, mt))).toFixed(3);
 
-    // il video parte quando le nuvole cominciano a bruciare e si ferma quando il manifesto copre lo schermo
+    // il video parte quando le nuvole cominciano a bruciare e si ferma quando la pagina color carta copre lo schermo
     var serveVideo = buco > 0 && pt > 0;
     if (serveVideo && !videoParte) { videoParte = true; var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
     if (!serveVideo && videoParte) { videoParte = false; video.pause(); }
@@ -724,32 +743,26 @@
     return { buco: buco, bx: bx, by: by };
   }
 
-  // Il passaggio riquadro → testata, riga per riga (su = true) e ritorno (su = false)
+  // L'entrata della testata (su = true) e il ritorno (su = false)
   var inAlto = false, tlAlto = null, scuroPrima = -1, eraSuVideo = false, scopriFuori = false;
   function vaiInAlto(su) {
     inAlto = su;
     if (tlAlto) tlAlto.kill();
     testata.classList.toggle("attiva", su);
-    $("#riquadro").style.pointerEvents = su ? "none" : "";
-    var cornice = $("#linee .cornice"), tl = tlAlto = gsap.timeline();
+    var tl = tlAlto = gsap.timeline();
     if (su) {
-      tl.to(".tr > span", { yPercent: -120, duration: 0.6, ease: "power3.in", stagger: 0.06 }, 0)
-        .to(".voce > span", { yPercent: -120, duration: 0.55, ease: "power3.in", stagger: 0.045 }, 0.18)
-        .to(cornice, { strokeDashoffset: cornice.dataset.lung, duration: 0.9, ease: "power2.inOut" }, 0.25)
-        // il logo fa un piccolo respiro mentre il resto cambia posto
-        .to("#logo .marchio", { scale: 0.94, duration: 0.45, ease: "power2.in" }, 0.2)
-        .to("#logo .marchio", { scale: 1, duration: 0.9, ease: "expo.out" }, 0.65)
-        .to(".t-frase .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.6)
-        .add(function () { document.querySelectorAll(".t-frase [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.1); }); }, 0.6)
-        .to(".hamburger .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.68)
-        .add(function () { if (!eraSuVideo) apri(true, true); }, 0.8);
+      // il logo fa un piccolo respiro mentre entrano frase piccola e Menu (prima uscivano titolo e menu dal riquadro:
+      // ora il riquadro non c'è più e tutto parte 0,3 s prima)
+      tl.to("#logo .marchio", { scale: 0.94, duration: 0.45, ease: "power2.in" }, 0)
+        .to("#logo .marchio", { scale: 1, duration: 0.9, ease: "expo.out" }, 0.35)
+        .to(".t-frase .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.3)
+        .add(function () { document.querySelectorAll(".t-frase [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.1); }); }, 0.3)
+        .to(".hamburger .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.38)
+        .add(function () { if (!eraSuVideo) apri(true, true); }, 0.5);
     } else {
       apri(false, true);
       tl.to(".t-frase .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
-        .to(".hamburger .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in" }, 0)
-        .to(cornice, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, 0.2)
-        .to(".tr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.06 }, 0.4)
-        .to(".voce > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.05 }, 0.58);
+        .to(".hamburger .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in" }, 0);
     }
   }
 
@@ -860,7 +873,7 @@
     sfondo.p = 0; sfondo.luce = 1; sfondo.zoom = 1.06; forza.v = 0;
     linee.forEach(function (l) { l.style.strokeDashoffset = l.dataset.lung; l.style.opacity = 1; });
     document.querySelectorAll("[data-mescola]").forEach(function (el) { if (el.dataset.testo) el.textContent = el.dataset.testo; });
-    gsap.set(".tr > span", { opacity: 0, y: 0, yPercent: 0 });
+    gsap.set(tutteLettere, { y: 0, yPercent: 110 });
     inAlto = false; scuroPrima = -1; eraSuVideo = false; scopriFuori = false; if (tlAlto) tlAlto.kill();
     aperta = false; apertaDaSola = false; if (tlTendina) tlTendina.kill();
     testata.classList.remove("attiva", "aperta", "su-fondo");
@@ -868,7 +881,6 @@
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
     gsap.set(".sr > span", { y: 0, yPercent: 130 });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
-    gsap.set(".voce > span", { y: 0, yPercent: 130 });
     gsap.set(".sg-dentro", { autoAlpha: 0, y: 12 });
     posaLogo();
     gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
@@ -891,7 +903,6 @@
 
   function parte2() {
     var tl = gsap.timeline({ onComplete: function () { document.body.classList.add("pronto"); if (lenis) lenis.start(); fluttua(); } });
-    var cornice = $("#linee .cornice");
 
     // lo sfondo si accende dal centro
     tl.to(sfondo, { p: 1, duration: 2.4, ease: "power2.inOut" }, 0)
@@ -924,16 +935,13 @@
       tl.set(p.nodi.ent, { clearProps: "filter" }, quando + 2.7);
     });
 
-    // il logo sale in alto, il riquadro si disegna e dentro compaiono titolo e menu
-    tl.to(logo, { y: 0, duration: 1.5, ease: "expo.inOut" }, 0.9)
-      .to(cornice, { strokeDashoffset: 0, duration: 1.2, ease: "power2.inOut" }, 1.5)
-      .add(function () { document.querySelectorAll(".tr > span").forEach(function (el, i) { mescola(el, 0.7, i * 0.15); }); }, 1.9)
-      .to(".voce > span", { yPercent: 0, duration: 1.0, ease: "expo.out", stagger: 0.06 }, 2.45)
-      .add(function () {
-        document.querySelectorAll(".voce [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.06); });
-      }, 2.45)
-      // per ultimo sale SCROLL in basso, con la sua linea
-      .to(".sg-dentro", { autoAlpha: 1, y: 0, duration: 1.2, ease: "expo.out" }, 3.1);
+    // il logo sale in alto; quando è passato entra la frase grande. Le lettere salgono nelle loro finestre come su
+    // tengilemalamala.com (1,5 s, expo.out, 0,05 s tra una lettera e l'altra); le righe partono una dopo l'altra
+    // a 0,12 s, come entravano le righe del vecchio riquadro
+    tl.to(logo, { y: 0, duration: 1.5, ease: "expo.inOut" }, 0.9);
+    lettereRighe.forEach(function (l, i) { tl.to(l, { yPercent: 0, duration: 1.5, ease: "expo.out", stagger: 0.05 }, 1.9 + i * 0.12); });
+    // per ultimo sale SCROLL in basso, con la sua linea
+    tl.to(".sg-dentro", { autoAlpha: 1, y: 0, duration: 1.2, ease: "expo.out" }, 3.1);
     return tl;
   }
 
@@ -956,9 +964,8 @@
         linee.forEach(function (l) { l.style.strokeDashoffset = 0; });
         gsap.set(logo, { y: 0 });
         PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 1 }); });
-        gsap.set(".tr > span", { opacity: 1 });
+        gsap.set(tutteLettere, { yPercent: 0 });
         gsap.set("#logo .marchio", { opacity: 1, y: 0, clipPath: "none" });
-        gsap.set(".voce > span", { y: 0, yPercent: 0 });
         gsap.set(".sg-dentro", { autoAlpha: 1, y: 0 });
         document.body.classList.add("pronto");
       });
