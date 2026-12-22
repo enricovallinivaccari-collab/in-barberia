@@ -84,6 +84,8 @@
   function tra(a, b, x) { return Math.min(1, Math.max(0, (x - a) / (b - a))); }
   function giro() {
     var h = innerHeight;
+    // quando la carta arriva sotto la testata, la testata prende il fondo carta e i testi verdi
+    // (sopra il video e il manifesto resta trasparente e chiara, come su lxlcreative.co.uk)
     if (testata) testata.classList.toggle("su-carta", pagina.getBoundingClientRect().top < 92 * k);
     parole.forEach(function (p) {
       var r = p.el.getBoundingClientRect();
