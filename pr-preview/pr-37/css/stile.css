@@ -1,0 +1,194 @@
+/* In Barberia · sito-v3 · intro in stile "Editions"
+   Misure prese dal Figma: frame "Load" e "Homepage", 1440 x 810. */
+
+@font-face { font-family: "Trirong"; font-style: italic; font-weight: 200; font-display: swap; src: url(../fonts/trirong-latin-200-italic.woff2) format("woff2"); }
+@font-face { font-family: "Trirong"; font-style: italic; font-weight: 300; font-display: swap; src: url(../fonts/trirong-latin-300-italic.woff2) format("woff2"); }
+@font-face { font-family: "Trirong"; font-style: italic; font-weight: 400; font-display: swap; src: url(../fonts/trirong-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Trirong"; font-style: normal; font-weight: 200; font-display: swap; src: url(../fonts/trirong-latin-200-normal.woff2) format("woff2"); }
+@font-face { font-family: "Trirong"; font-style: normal; font-weight: 300; font-display: swap; src: url(../fonts/trirong-latin-300-normal.woff2) format("woff2"); }
+@font-face { font-family: "Trirong"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/trirong-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Archivo"; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(../fonts/archivo-latin-wdth-normal.woff2) format("woff2"); }
+
+:root {
+  --antracite: #373A36;
+  --bianco: #FFFFFF;
+  --bronzo: #EAAA00;
+  --verde: #004C42;             /* verde profondo, brand manual del 24/04 (Pantone 626 C) */
+  --carta: #E8E8E0;             /* il fondo della pagina e il margine attorno al video: Carta 100 (Figma 21/12) */
+  --chiaro: #F3F3ED;            /* Carta 50: testi chiari della pagina carta (bottoni pieni, didascalie) */
+  /* Colori dell'intro presi dalle variabili del Figma (21/12, sezione "Homepage-load & animation") */
+  --antracite-900: #272A26;     /* fondo del caricamento e del video prima che parta */
+  --carta-100: #E8E8E0;         /* logo, linee, frase grande, testata e menu sulle nuvole */
+  --carta-25: #FAFAF8;          /* Carta 25: il fondo della sezione Craftsmanship (Figma 167:167, 22/12) */
+  --verde-300: #AAC0BB;         /* Verde profondo 300: le linee sopra i quattro passaggi di Craftsmanship */
+  --bronzo-200: #F6CE87;        /* Giallo bronzo 200: le parole in corsivo del manifesto (Figma "Homepage 6") */
+  --neutro-100: #E5E1E6;        /* testata sopra al video */
+  --k: 1;                       /* quanto è grande lo schermo rispetto al frame Figma (1440): lo imposta intro.js */
+  --largo: "loos-wide", "Archivo", sans-serif;
+  --normale: "loos-normal", "Archivo", sans-serif;   /* Loos Normal: il menu */
+  --serif: "Trirong", Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--antracite-900);
+  color: var(--bianco);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body.pronto { overflow-y: auto; }
+.corsa { height: 340vh; }   /* 2 schermi: il buco apre il video (Figma "Homepage 5"-"10"); poi il video intero, che si scurisce mentre sale il manifesto */
+.pagina { position: relative; z-index: 8; min-height: calc(2154px * var(--k) - 100vh); background: var(--carta); }
+a { color: inherit; text-decoration: none; }
+
+/* Sfondo disegnato in WebGL (la scheda grafica) */
+#sfondo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+/* Il video a tutta pagina (margine 10 color Antracite 900, angoli 10) disegnato sulla tela. Dal 22/12 (Figma "Homepage 7"-"10")
+   sta SOPRA il cielo e la frase grande e SOTTO fiori e uccelli: la tela è trasparente fuori dal buco di nuvola.
+   Ordine dei livelli: cielo 1, frase e linee 2, video 3, fiori e uccelli 4, manifesto 5-7, pagina color carta 8, testata 10 */
+.carta { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.video { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: cover; border-radius: 10px; opacity: 0; }
+.carta.senza-gl .video { opacity: 1; box-shadow: 0 0 0 10px var(--antracite-900); }   /* piano B senza WebGL: anche qui il margine è antracite */
+.tela-video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Il velo che scurisce il video prima che salga il manifesto: l'opacità la dà intro.js in --scuro */
+.carta::after { content: ""; position: absolute; inset: 0; background: var(--antracite-900); opacity: var(--scuro, 0); pointer-events: none; }
+/* La scena dà la profondità (prospettiva) per l'effetto 3D col mouse */
+.scena {
+  position: fixed; inset: 0; pointer-events: none;   /* qui dentro non c'è niente da cliccare: i clic passano al manifesto */
+  perspective: 1400px;
+  overflow: hidden;
+  z-index: 4;
+}
+.scena-sotto { z-index: 2; }
+.palco {
+  position: absolute; left: 50%; top: 50%;
+  width: 1440px; height: 810px;
+  margin: -405px 0 0 -720px;          /* centrato; la scala la imposta intro.js */
+  will-change: transform;
+}
+
+/* Ogni pezzo: posizione > parallasse > entrata > fluttuazione > immagine ruotata */
+.pezzi { position: absolute; inset: 0; z-index: 1; }
+.pezzo { position: absolute; pointer-events: none; }
+.pezzo > div, .pezzo > div > div, .pezzo > div > div > div { position: absolute; inset: 0; will-change: transform; }
+.pezzo img { position: absolute; left: 50%; top: 50%; display: block; max-width: none; user-select: none; }
+.ent { opacity: 0; }
+
+/* Linee di costruzione */
+.linee { position: absolute; inset: 0; z-index: 1; width: 1440px; height: 810px; overflow: visible; pointer-events: none; }
+.linee circle, .linee ellipse, .linee line, .linee rect {
+  fill: none;
+  stroke: rgba(232, 232, 224, .25);           /* Carta 100. Nel Figma sono 0,1 px pieni: qui 0,4 px al 25%, stesso peso ma più stabili */
+  stroke-width: calc(.4px / var(--s, 1));     /* 0,4 px veri su ogni schermo, anche quando il palco si ingrandisce */
+}
+
+/* La frase grande (Figma "Homepage 5", 204:2046, 22/12), nelle coordinate del frame 1440 x 810.
+   Righe 1-2: Loos Wide ExtraLight 120, interlinea 0,9, spaziatura -3%. Righe 3-4: Trirong ExtraLight corsivo 120, spaziatura -5%.
+   Tutto maiuscolo, Carta 100. Il kit web ha Loos Wide solo 400 e 700: finché non si aggiunge l'ExtraLight (peso 100 su Adobe Fonts)
+   il browser mostra il Regular, più pesante. Ogni parola è una "finestra" chiusa sotto: le lettere ci salgono dentro. */
+.frasona { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: var(--carta-100); font-weight: inherit; }
+.fg-riga { position: absolute; white-space: nowrap; font-size: 120px; line-height: .9; text-transform: uppercase; }
+.fg-riga:nth-child(1) { left: 330px; top: 207px; }
+.fg-riga:nth-child(2) { left: 423px; top: 307px; }
+.fg-riga:nth-child(3) { left: 450px; top: 409px; }
+.fg-riga:nth-child(4) { left: 356px; top: 517px; }
+.fg-largo { font-family: var(--largo); font-weight: 100; letter-spacing: -.03em; }
+.fg-corsivo { font-family: var(--serif); font-style: italic; font-weight: 200; letter-spacing: -.05em; }
+.fg-par, .fg-va { display: block; will-change: transform; }
+/* la finestra taglia solo sotto (sopra e ai lati lascia respirare il corsivo) */
+.fg-p { display: inline-block; clip-path: inset(-40% -30% 0 -30%); }
+.fg-c { display: inline-block; transform: translateY(110%); }
+
+/* Menu a tendina: numero romano in Trirong a sinistra */
+.num { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
+/* Al passaggio del mouse: il colore resta e tra il numero romano e la voce compare una riga di puntini
+   piccoli e radi, appoggiata sulla linea di base del testo (Enrico 21/12: niente sottolineatura) */
+.vr { align-items: baseline; }
+.vr > .num { order: 0; }
+.vr > :not(.num) { order: 2; }
+.vr::after { content: ""; order: 1; flex: 1; align-self: baseline; margin: 0 .45em; height: 1.6px;
+  background: radial-gradient(circle, currentColor .8px, transparent .95px) right bottom / 3.75px 1.6px repeat-x;
+  transform: scaleX(0); transform-origin: right center; opacity: 0;
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .3s; }
+.fv:hover .vr::after, .fv:focus-visible .vr::after { transform: scaleX(1); opacity: .9; }
+
+/* SCROLL in basso al centro (Figma "Homepage 5", gruppo "scroll" 204:2097, 22/12):
+   una pillola 87 x 30 (Carta 100 al 30%, sfocatura dello sfondo 7,3, margini 8 e 12) con SCROLL in Loos Wide Regular 14,
+   spaziatura 10%, colore #FAFAF8; 6 sotto, la linea di 1 px Carta 100 lunga 70 che esce dal fondo dello schermo (se ne vedono 52).
+   Nella linea, sopra una traccia al 30%, scorre una goccia piena dall'alto verso il basso ogni 1,8 s (valori misurati su dwell.au) */
+.scroll-giu { position: fixed; left: 50%; bottom: calc(-18px * var(--k)); z-index: 9; transform: translateX(-50%); color: var(--carta-100); pointer-events: none; }
+.sg-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(6px * var(--k)); visibility: hidden; opacity: 0; }
+.sg-testo { display: block; padding: calc(8px * var(--k)) calc(12px * var(--k)); border-radius: 99px; background: rgba(232, 232, 224, .3);
+  -webkit-backdrop-filter: blur(3.65px); backdrop-filter: blur(3.65px);   /* Figma "background blur 7,3" = CSS blur 3,65 */
+  color: #FAFAF8; font-family: var(--largo); font-weight: 400; font-size: calc(14px * var(--k)); line-height: 1; letter-spacing: .1em; text-transform: uppercase; }
+.sg-linea { position: relative; width: 1px; height: calc(70px * var(--k)); overflow: hidden; background: rgba(232, 232, 224, .3); }
+.sg-linea::after { content: ""; position: absolute; inset: 0; background: currentColor; transform: translateY(-100%);
+  animation: goccia 1.8s cubic-bezier(.45, 0, .55, 1) infinite; }
+@keyframes goccia { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* Testata, ferma sullo schermo. Misure del Figma (margine 35) moltiplicate per --k */
+.testata { position: fixed; inset: 0 0 auto 0; z-index: 10; pointer-events: none; color: var(--carta-100); transition: color .5s; }
+/* sopra al video la testata è Neutro 100 (Figma "Homepage 3") */
+.testata.su-fondo { color: var(--neutro-100); }
+.testata.attiva .t-frase, .testata.attiva .hamburger, .testata.aperta .tendina { pointer-events: auto; }
+.fr, .fv { display: block; overflow: hidden; white-space: nowrap; padding-bottom: .2em; margin-bottom: -.2em; }
+.fr > span { display: inline-block; transform: translateY(130%); }
+.fv > span { display: flex; justify-content: space-between; transform: translateY(130%); }
+.t-frase { position: absolute; left: calc(35px * var(--k)); top: calc(40px * var(--k)); font-size: calc(16px * var(--k)); line-height: 1.05; }
+.t-forte { font-family: var(--largo); font-weight: 700; letter-spacing: -.02em; }
+.t-corsivo { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+/* Il pulsante del menu (Figma "Footer-Espanso" 196:1893, 21/12): la parola "Menu" in Loos Wide Bold 18,
+   interlinea 1,05, allineata a destra a 13 px dall'alto della riga del logo */
+.hamburger { position: absolute; right: calc(35px * var(--k)); top: calc(48px * var(--k));
+  font-family: var(--largo); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1.05; letter-spacing: -.02em;
+  padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.hamburger::before { content: ""; position: absolute; inset: -12px; }   /* area di clic più grande */
+/* Il menu a tendina (340 di larghezza, padding 20 sopra e sotto e 10 ai lati, angoli 4).
+   Sempre uguale (Enrico, 21/12): fondo Carta 100 e testi antracite, sulle nuvole, sul video e sulla pagina carta */
+.tendina { position: absolute; right: calc(35px * var(--k)); top: calc(80px * var(--k)); width: calc(340px * var(--k));
+  padding: calc(20px * var(--k)) calc(10px * var(--k)); border-radius: 4px; display: flex; flex-direction: column; align-items: flex-end; gap: calc(36px * var(--k));
+  visibility: hidden; background: var(--carta-100); color: var(--antracite); }
+/* Il velo: quando il menu è aperto il resto della pagina scurisce, come su lxlcreative.co.uk
+   (nero al 30%, entra in 0,4 s ed esce in 0,25 s). Sta dentro la testata ma sotto logo, frase, Menu e tendina.
+   Un clic sul velo chiude il menu. */
+.velo { position: fixed; inset: 0; background: rgba(0, 0, 0, .3); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .25s cubic-bezier(.33, 1, .68, 1), visibility 0s .25s; }
+.testata.aperta .velo { opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity .4s cubic-bezier(.65, 0, .35, 1), visibility 0s; }
+.t-menu { width: 100%; display: flex; flex-direction: column;
+  font-family: var(--largo); font-weight: 700; font-size: calc(18px * var(--k)); line-height: 1; letter-spacing: -.02em; }   /* Loos Wide Bold (Figma 21/12) */
+.t-nota { text-align: right; font-family: var(--normale); font-weight: 300; font-size: calc(13px * var(--k)); line-height: 1.05; }
+.t-nota .forte { font-weight: 500; }
+.t-nota a:hover { text-decoration: underline; }
+
+/* Logo con VENEZIA: 160 x 45, in alto al centro. È una sagoma (maschera) riempita col colore del testo,
+   così può passare dal bianco al verde */
+.logo { position: absolute; left: 50%; top: calc(35px * var(--k)); width: calc(160px * var(--k)); height: calc(45px * var(--k));
+  margin-left: calc(-80px * var(--k)); color: inherit; pointer-events: auto; }
+.marchio { display: block; width: 100%; height: 100%; background: currentColor;
+  -webkit-mask: url(../img/logo-venezia.svg) center / contain no-repeat; mask: url(../img/logo-venezia.svg) center / contain no-repeat; }
+
+/* Pulsante provvisorio */
+.rivedi {
+  position: fixed; right: 16px; bottom: 16px; z-index: 11;
+  font: 400 12px/1 var(--largo); letter-spacing: .04em; color: rgba(255,255,255,.75);
+  background: rgba(55,58,54,.55); border: 1px solid rgba(255,255,255,.35); border-radius: 2px;
+  padding: 8px 10px; cursor: pointer; opacity: 0; transition: opacity .4s;
+  backdrop-filter: blur(6px);
+}
+body.pronto .rivedi { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ent { opacity: 1 !important; }
+  .riga > span, .fg-c { transform: none !important; }
+  .velo, .testata.aperta .velo { transition: none; }
+  .sg-linea::after { animation: none; transform: none; }   /* linea piena e ferma, come nel Figma */
+}
+
+/* Scroll morbido (Lenis): regole richieste dalla libreria */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+/* Pagina color carta a tutto schermo: i livelli dell'intro sotto non servono (vedi "coperto" in intro.js) */
+body.coperto #sfondo, body.coperto .carta, body.coperto .scena { display: none; }
