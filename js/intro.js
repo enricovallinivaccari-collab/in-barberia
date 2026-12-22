@@ -570,6 +570,7 @@
   // tutto ciò che passa dal chiaro al verde quando il video brucia e lo scopre sulla carta
   var daTingere = [$("#tFrase"), logo, hamburger];
   var righeScopri = Array.prototype.slice.call(document.querySelectorAll(".sr"));
+  var scrollGiu = $("#scrollGiu");
   var P = 0, Pprima = 0, scrollAttivo = false, videoParte = false;
   bacio.style.left = BACIO.x + "px"; bacio.style.top = BACIO.y + "px";
 
@@ -584,6 +585,8 @@
     P += (meta - P) * (lenis ? 0.14 : 0.085);   // con lo scroll morbido serve meno ritardo qui
     if (Math.abs(meta - P) < 0.0005) P = meta;
     var vel = Math.abs(P - Pprima); Pprima = P;
+    // SCROLL in basso: svanisce nei primi passi dello scroll e torna quando risali all'inizio
+    scrollGiu.style.opacity = (1 - tratto(0.01, 0.15, P)).toFixed(3);
 
     var volo = inOut(tratto(0, 1, P));
     // FILM: tutto quello che viene dopo la danza parte prima, mentre i colibrì volano ancora
@@ -882,6 +885,7 @@
     daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".voce > span", { y: 0, yPercent: 130 });
+    gsap.set(".sg-dentro", { autoAlpha: 0, y: 12 });
     posaLogo();
     gsap.set("#logo .marchio", { opacity: 0, y: 10, scale: 1, clipPath: "inset(0 100% 0 0)" });
     PEZZI.forEach(function (p) { gsap.set(p.nodi.ent, { opacity: 0 }); gsap.set(p.nodi.vola, { x: 0, y: 0, rotation: 0 }); });
@@ -943,7 +947,9 @@
       .to(".voce > span", { yPercent: 0, duration: 1.0, ease: "expo.out", stagger: 0.06 }, 2.45)
       .add(function () {
         document.querySelectorAll(".voce [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.06); });
-      }, 2.45);
+      }, 2.45)
+      // per ultimo sale SCROLL in basso, con la sua linea
+      .to(".sg-dentro", { autoAlpha: 1, y: 0, duration: 1.2, ease: "expo.out" }, 3.1);
     return tl;
   }
 
@@ -969,6 +975,7 @@
         gsap.set(".tr > span", { opacity: 1 });
         gsap.set("#logo .marchio", { opacity: 1, y: 0, clipPath: "none" });
         gsap.set(".voce > span", { y: 0, yPercent: 0 });
+        gsap.set(".sg-dentro", { autoAlpha: 1, y: 0 });
         document.body.classList.add("pronto");
       });
       return;
