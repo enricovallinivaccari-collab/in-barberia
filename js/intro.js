@@ -4,7 +4,7 @@
            3) fiori e uccelli entrano dai bordi, sfocati, e si posano al loro posto
            4) il logo sale in alto ed entra la frase grande, lettera per lettera (Figma "Homepage 5", 22/12)
            5) il mouse sposta i livelli a velocità diverse: effetto 3D (parallasse)
-   Le posizioni dei pezzi sono quelle del frame Figma "Homepage" (1440 x 810). */
+   Le posizioni dei pezzi sono quelle del frame Figma "Homepage 5" (1440 x 810); scorrendo passano per "Homepage 7"-"10". */
 (function () {
   "use strict";
 
@@ -20,30 +20,71 @@
   }
 
   /* ------------------------------------------------------------------
-     PEZZI: [nome, centro x, centro y, larghezza, altezza, rotazione,
-             profondità (0 lontano, 1.4 vicinissimo), tipo]
-     Il tipo cambia il modo di entrare: "fiore" cresce dal bordo,
-     "uccello" arriva in volo, "piccolo" si posa per ultimo.
-     L'ordine è quello dei livelli Figma (il primo sta sotto). */
+     PEZZI (Figma "Homepage first animation", 216:222, 22/12), nell'ordine dei livelli Figma (il primo sta sotto).
+     n: nome del file in img/pezzi · w, h: misura · m: rotazione (e specchiatura) come matrice CSS, dal Figma
+     prof: profondità per il mouse (0 lontano, 1.4 vicinissimo) · tipo: come entra ("fiore" cresce dal bordo,
+     "uccello" arriva in volo, "piccolo" si posa per ultimo)
+     k: centro del pezzo nei frame "Homepage 5", "7", "8", "9", "10" (scorrendo passa da uno all'altro)
+     r: rotazione in più nei frame (solo il picchio rosa e verde si inclina) */
+  var I = [1, 0, 0, 1];
   var PEZZI = [
-    ["fiorazzo-rosso",     1240.09, 718.98, 588,     456,     -10.32, 1.25, "fiore"],
-    ["rose-bianche",       1382.45, 243.01, 476,     560,      21.63, 1.10, "fiore"],
-    ["stella-di-natale",    154.00, 133.50, 536,     499,       0,    1.15, "fiore"],
-    ["lumaca",              265.00, 748.00, 154,     198,       0,    0.70, "piccolo"],
-    ["picchiello-verdino",  295.50, 452.50, 445,     489,       0,    0.85, "uccello"],
-    ["fiore-rosso",         200.45, 935.67, 480,     537,     -44.69, 1.35, "fiore"],
-    ["radicchione",         734.00, 845.50, 582,     475,       0,    1.20, "fiore"],
-    ["libellula-rosa",      443.00,  63.00, 294,     342,       0,    0.55, "piccolo"],
-    ["olive",                36.81, 596.78, 350,     320,      58.54, 1.00, "fiore"],
-    ["fiorellino-blanco",   375.17, 773.34, 197,     293,     148.78, 0.95, "fiore"],
-    ["picchio-rosa-verde", 1108.00, 731.00, 396,     438,       0,    0.80, "uccello"],
-    ["farfalla-gialla",    1080.00, 421.00, 124,     156,       0,    0.45, "piccolo"],
-    ["radicchio-1",        1044.64,  33.83, 376,     342,     117.60, 1.05, "fiore"],
-    ["picchietto-rosa",    1073.64, 185.25, 353.834, 273.677, -38.52, 0.65, "uccello"]
+    { n: "fiorazzo-rosso",     w: 588,    h: 456,    m: [0.98382, -0.17915, 0.17915, 0.98382],   prof: 1.25, tipo: "fiore",
+      k: [[1240.09, 718.98], [1289.09, 809.98], [1328.09, 865.98], [1343.09, 909.98], [1363.09, 939.98]] },
+    { n: "rose-bianche",       w: 476,    h: 560,    m: [0.92959, 0.3686, -0.3686, 0.92959],     prof: 1.10, tipo: "fiore",
+      k: [[1382.45, 243.01], [1479.45, 263.01], [1507.45, 307.01], [1507.45, 307.01], [1587.45, 387.01]] },
+    { n: "rose-bianche",       w: 345.32, h: 406.65, m: [-0.47361, -0.88074, -0.88074, 0.47361], prof: 1.00, tipo: "fiore",
+      k: [[385.45, -36.35], [428.85, -12.64], [428.85, -43.64], [428.85, -60.64], [366.85, -96.64]] },
+    { n: "stella-di-natale",   w: 536,    h: 499,    m: I,                                       prof: 1.15, tipo: "fiore",
+      k: [[154, 133.5], [83, 100.5], [0, 48.5], [-22, 11.5], [-22, 11.5]] },
+    { n: "lumaca",             w: 154,    h: 198,    m: I,                                       prof: 0.70, tipo: "piccolo",
+      k: [[265, 748], [211, 837], [211, 837], [211, 837], [211, 837]] },
+    { n: "picchiello-verdino", w: 410.2,  h: 450.02, m: [0.98874, 0.14963, -0.14963, 0.98874],   prof: 0.85, tipo: "uccello",
+      k: [[300.36, 430.47], [351.46, 305.17], [868.46, 217.17], [1170.46, 188.17], [1388.46, 115.17]] },
+    { n: "fiore-rosso",        w: 480,    h: 537,    m: [0.71097, -0.70322, 0.70322, 0.71097],   prof: 1.35, tipo: "fiore",
+      k: [[200.45, 935.67], [131.45, 948.67], [131.45, 948.67], [131.45, 948.67], [51.45, 1008.67]] },
+    { n: "fiore-rosso",        w: 480,    h: 537,    m: [0.56387, 0.82586, -0.82586, 0.56387],   prof: 1.30, tipo: "fiore",
+      k: [[1355.88, -19.88], [1354.07, 11.61], [1447.07, -4.39], [1447.07, -4.39], [1517.07, -54.39]] },
+    { n: "radicchione",        w: 582,    h: 475,    m: I,                                       prof: 1.20, tipo: "fiore",
+      k: [[734, 845.5], [775, 901.5], [775, 935.5], [769, 975.5], [769, 995.5]] },
+    { n: "libellula-rosa",     w: 250,    h: 290,    m: I,                                       prof: 0.55, tipo: "piccolo",
+      k: [[481, 57], [516, 49], [516, 49], [516, 49], [536, -13]] },
+    { n: "olive",              w: 350,    h: 320,    m: [0.52189, 0.85301, -0.85301, 0.52189],   prof: 1.00, tipo: "fiore",
+      k: [[36.81, 596.78], [-0.19, 544.78], [-60.19, 568.78], [-97.19, 568.78], [-97.19, 568.78]] },
+    { n: "fiorellino-blanco",  w: 197,    h: 293,    m: [-0.85522, 0.51827, -0.51827, -0.85522], prof: 0.95, tipo: "fiore",
+      k: [[375.17, 773.34], [359.17, 772.34], [376.17, 831.34], [376.17, 831.34], [446.17, 901.34]] },
+    { n: "picchio-rosa-verde", w: 280,    h: 310,    m: I,                                       prof: 0.80, tipo: "uccello",
+      k: [[1100, 684], [962.03, 601.84], [406.03, 319.84], [168.03, 219.84], [24.03, 193.84]], r: [0, -23.39, -23.39, -23.39, -23.39] },
+    { n: "farfalla-gialla",    w: 105.93, h: 133.03, m: [-0.98609, 0.1662, 0.1662, 0.98609],     prof: 0.45, tipo: "piccolo",
+      k: [[1038.29, 383.39], [1181.28, 374.39], [1287.28, 483.39], [1343.28, 503.39], [1343.28, 503.39]] },
+    { n: "radicchio-1",        w: 376,    h: 342,    m: [-0.46325, 0.88623, -0.88623, -0.46325], prof: 1.05, tipo: "fiore",
+      k: [[1044.64, 33.83], [1006.64, 14.83], [1023.64, -13.17], [1037.64, -26.17], [1037.64, -56.17]] },
+    { n: "picchietto-rosa",    w: 274.36, h: 212.2,  m: [0.78236, -0.62282, 0.62282, 0.78236],   prof: 0.65, tipo: "uccello",
+      k: [[1004.78, 221.47], [889.41, 258.45], [611.41, 513.45], [387.41, 686.45], [255.41, 799.45]] }
   ];
 
+  // curva morbida che passa per i punti dei frame senza "rimbalzi" (interpolazione monotona di Fritsch e Carlson)
+  function pendenze(v) {
+    var n = v.length - 1, d = [], m = [], i;
+    for (i = 0; i < n; i++) d[i] = v[i + 1] - v[i];
+    m[0] = d[0]; m[n] = d[n - 1];
+    for (i = 1; i < n; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]);
+    return m;
+  }
+  function curva(v, m, s) {
+    var n = v.length - 1;
+    if (s <= 0) return v[0];
+    if (s >= n) return v[n] + m[n] * (s - n);        // dopo l'ultimo frame continua con la stessa velocità
+    var i = Math.floor(s), t = s - i, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * v[i] + (t3 - 2 * t2 + t) * m[i] + (-2 * t3 + 3 * t2) * v[i + 1] + (t3 - t2) * m[i + 1];
+  }
+  PEZZI.forEach(function (p) {
+    p.kx = p.k.map(function (c) { return c[0]; }); p.ky = p.k.map(function (c) { return c[1]; });
+    p.mx = pendenze(p.kx); p.my = pendenze(p.ky);
+    if (p.r) p.mr = pendenze(p.r);
+  });
+
   var $ = function (s) { return document.querySelector(s); };
-  var palco = $("#palco"), contenitore = $("#pezzi"), canvas = $("#sfondo");
+  var palco = $("#palco"), palcoSotto = $("#palcoSotto"), contenitore = $("#pezzi"), canvas = $("#sfondo");
   var frasona = $("#frasona"), logo = $("#logo"), testata = $("#testata"), hamburger = $("#hamburger");
 
   /* ---------- 1. Scala del palco: copre lo schermo come "object-fit: cover" ---------- */
@@ -52,7 +93,7 @@
     scala = Math.max(innerWidth / W, innerHeight / H);
     // su schermi stretti (telefono) teniamo il riquadro leggibile
     if (innerWidth < 700) scala = Math.max(innerHeight / H, innerWidth / 400) * 0.98;
-    palco.style.setProperty("--s", scala);
+    palco.style.setProperty("--s", scala); palcoSotto.style.setProperty("--s", scala);
     document.documentElement.style.setProperty("--k", Math.max(0.8, Math.min(1.6, innerWidth / W)).toFixed(4));
   }
   adatta();
@@ -60,12 +101,10 @@
   /* ---------- 2. Costruzione dei pezzi ---------- */
   var livelli = [];   // per la parallasse
   PEZZI.forEach(function (p, i) {
-    var nome = p[0], cx = p[1], cy = p[2], w = p[3], h = p[4], rot = p[5], prof = p[6], tipo = p[7];
+    var nome = p.n, cx = p.kx[0], cy = p.ky[0], w = p.w, h = p.h, prof = p.prof, tipo = p.tipo;
     var el = document.createElement("div");
     el.className = "pezzo pezzo-" + tipo;
-    // i due colibrì della danza stanno sopra a tutti i fiori, così quando parte lo scroll non "saltano" davanti
-    var zz = (nome === "picchiello-verdino" || nome === "picchietto-rosa") ? 30 : i + 1;
-    el.style.cssText = "left:" + cx + "px;top:" + cy + "px;width:0;height:0;z-index:" + zz;
+    el.style.cssText = "left:" + cx + "px;top:" + cy + "px;width:0;height:0;z-index:" + (i + 1);
     var par = document.createElement("div"); par.className = "par";
     var ent = document.createElement("div"); ent.className = "ent";
     var vola = document.createElement("div"); vola.className = "vola";
@@ -75,7 +114,7 @@
     img.decoding = "async";
     img.style.width = w + "px";
     img.style.height = h + "px";
-    img.style.transform = "translate(-50%,-50%) rotate(" + rot + "deg)";
+    img.style.transform = "translate(-50%,-50%) matrix(" + p.m.join(",") + ",0,0)";
     vola.appendChild(img); ent.appendChild(vola); par.appendChild(ent); el.appendChild(par);
     contenitore.appendChild(el);
     livelli.push({ el: par, prof: prof, x: 0, y: 0 });
@@ -93,11 +132,11 @@
   };
   var aliAttive = [];
   PEZZI.forEach(function (p) {
-    var a = ALI[p[0]]; if (!a) return;
+    var a = ALI[p.n]; if (!a) return;
     var foto = [], pronti = 0;
     for (var i = 0; i < a.n; i++) {
       var im = new Image();
-      im.src = "img/ali/" + p[0] + "/" + String(i).padStart(3, "0") + ".webp";
+      im.src = "img/ali/" + p.n + "/" + String(i).padStart(3, "0") + ".webp";
       foto.push(im);
       (im.decode ? im.decode() : Promise.resolve()).then(function () {
         if (++pronti === a.n) accendi();
@@ -107,7 +146,7 @@
       var tela = document.createElement("canvas");
       tela.width = a.fw; tela.height = a.fh;
       tela.style.cssText = "position:absolute;left:50%;top:50%;width:" + (a.vw * a.k) + "px;height:" + (a.vh * a.k) +
-        "px;transform:translate(-50%,-50%) rotate(" + p[5] + "deg);pointer-events:none";
+        "px;transform:translate(-50%,-50%) matrix(" + p.m.join(",") + ",0,0);pointer-events:none";
       var ctx = tela.getContext("2d");
       ctx.drawImage(foto[0], 0, 0);
       p.nodi.vola.appendChild(tela);
@@ -195,7 +234,9 @@
     " vec3 fondo=vec3(.153,.165,.149);",   // Antracite 900 #272A26, come il fondo del caricamento
     " vec3 o=mix(fondo,col,vis);",
     " o=mix(o,ccA,densA);",
-    // il buco: si apre dal punto del bacio, con lo stesso bordo di scintille
+    // il buco: si apre dal centro dello schermo (Figma "Homepage 7"-"10", 22/12). Qui le nuvole diventano solo trasparenti:
+    // il video e il bordo di NUVOLA BIANCA AL TRAMONTO li disegna la tela del video, che sta sopra la frase grande,
+    // con la stessa formula, così i due bordi combaciano
     " float alfa=1.;",
     " if(u_buco>0.){",
     "  vec2 hc=(s-u_bc)*vec2(rs,1.); float dh=length(hc);",
@@ -203,22 +244,12 @@
     "  vec2 q=s*vec2(rs,1.);",
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
     "  float fr=u_buco*(length(vec2(rs,1.))+.5);",
-    "  float eb=dh-fr+(r2-.5)*.5*smoothstep(0.,.1,u_buco);",
-    // bordo di NUVOLA BIANCA AL TRAMONTO: sbuffi netti e pieni (non nebbia grigia), bianchi dentro e
-    // rosa-pesca sui bordi, che si muovono piano
+    // finché è piccolo il buco resta quasi tondo, come il cerchio del Figma; crescendo prende la forma della nuvola
+    "  float forma=mix(.35,1.,smoothstep(.2,1.,fr));",
+    "  float eb=dh-fr+(r2-.5)*.5*forma*smoothstep(0.,.1,u_buco);",
     "  float tm=u_t;",
     "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
-    "  float en=eb+(nb-.5)*u_nA;",
-    "  float vis=smoothstep(0.,u_nF,en);",
-    "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
-    "  float dens=smoothstep(.43-u_nN,.43+u_nN,nb2+u_nD-abs(en-.02)*u_nS)*u_nO;",
-    "  float cuore=smoothstep(.45,.75,nb2+u_nD-.02-abs(en-.02)*u_nS);",
-    "  vec3 tramonto=u_nc2, bianco=u_nc1;",
-    "  vec3 cc=mix(tramonto,bianco,cuore);",
-    "  cc*=(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
-    "  float a=1.*vis, g=dens, aa=a+g*(1.-a);",
-    "  o=(mix(o,cc,g)*a+cc*g*(1.-a))/max(aa,.001);",
-    "  alfa=aa;",
+    "  alfa=smoothstep(0.,u_nF,eb+(nb-.5)*u_nA*forma);",
     " }",
     " gl_FragColor=vec4(o,alfa);",
     "}"
@@ -290,7 +321,7 @@
   var UV = {}, texV = null, posterV = new Image(), fonteV = null;
   var FSV = [
     "precision highp float;",
-    "uniform sampler2D u_v;uniform vec2 u_res,u_vRes;uniform float u_b,u_m,u_r,u_t;"+"uniform vec3 u_nc1,u_nc2;uniform float u_nN,u_nS,u_nD,u_nO,u_nF,u_nC,u_nA;",
+    "uniform sampler2D u_v;uniform vec2 u_res,u_vRes,u_bc;uniform float u_b,u_m,u_r,u_t,u_buco;"+"uniform vec3 u_nc1,u_nc2;uniform float u_nN,u_nS,u_nD,u_nO,u_nF,u_nC,u_nA;",
     "float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
     " return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
@@ -308,6 +339,28 @@
     // il margine attorno al video è Antracite 900 #272A26 (Enrico 21/12): la tela è piena, margine compreso
     " o=mix(vec3(.153,.165,.149),o,dentro);",
     " float alfa=1.;",
+    // il buco di nuvola (Figma "Homepage 7"-"10", 22/12): il video si vede solo dentro il buco e sopra c'è il bordo di
+    // NUVOLA BIANCA AL TRAMONTO. Stessa formula del cielo (FS): la frase grande sta tra le due tele e il video la copre
+    " if(u_buco>0.&&u_buco<1.){",
+    "  vec2 sb=fc/u_res; float rsb=u_res.x/u_res.y;",
+    "  float dh=length((sb-u_bc)*vec2(rsb,1.));",
+    "  vec2 q=sb*vec2(rsb,1.);",
+    "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
+    "  float fr=u_buco*(length(vec2(rsb,1.))+.5);",
+    "  float forma=mix(.35,1.,smoothstep(.2,1.,fr));",
+    "  float eb=dh-fr+(r2-.5)*.5*forma*smoothstep(0.,.1,u_buco);",
+    "  float tm=u_t;",
+    "  float nb=fbm(q*2.2+vec2(tm*.04,-tm*.03))*.65+fbm(q*6.+vec2(-tm*.06,tm*.05))*.35;",
+    "  float en=eb+(nb-.5)*u_nA*forma;",
+    "  float fuori=smoothstep(0.,u_nF,en);",
+    "  float nb2=fbm(q*4.5+vec2(tm*.05,tm*.02))*.7+fbm(q*13.+vec2(-tm*.08,0.))*.3;",
+    "  float dens=smoothstep(.43-u_nN,.43+u_nN,nb2+u_nD-abs(en-.02)*u_nS)*u_nO;",
+    "  float cuore=smoothstep(.45,.75,nb2+u_nD-.02-abs(en-.02)*u_nS);",
+    "  vec3 cc=mix(u_nc2,u_nc1,cuore)*(.93+.07*n(q*40.))*(1.-u_nC*(1.-nb2)*.6);",
+    "  float buco=1.-fuori, aa=dens+buco*(1.-dens);",
+    "  o=(cc*dens+o*buco*(1.-dens))/max(aa,.001);",
+    "  alfa=aa;",
+    " }",
     " if(u_b>0.){",
     "  vec2 sc=fc/u_res; float rs=u_res.x/u_res.y; vec2 q=sc*vec2(rs,1.);",
     "  float r2=fbm(q*3.)*.65+fbm(q*11.+3.7)*.35;",
@@ -354,7 +407,7 @@
     var locV = gv.getAttribLocation(progV, "a");
     gv.enableVertexAttribArray(locV);
     gv.vertexAttribPointer(locV, 2, gv.FLOAT, false, 0, 0);
-    ["u_v", "u_res", "u_vRes", "u_b", "u_m", "u_r", "u_t", "u_nc1", "u_nc2", "u_nN", "u_nS", "u_nD", "u_nO", "u_nF", "u_nC", "u_nA"].forEach(function (k) { UV[k] = gv.getUniformLocation(progV, k); });
+    ["u_v", "u_res", "u_vRes", "u_b", "u_buco", "u_bc", "u_m", "u_r", "u_t", "u_nc1", "u_nc2", "u_nN", "u_nS", "u_nD", "u_nO", "u_nF", "u_nC", "u_nA"].forEach(function (k) { UV[k] = gv.getUniformLocation(progV, k); });
     texV = gv.createTexture();
     gv.bindTexture(gv.TEXTURE_2D, texV);
     gv.texParameteri(gv.TEXTURE_2D, gv.TEXTURE_WRAP_S, gv.CLAMP_TO_EDGE);
@@ -381,9 +434,11 @@
   }
   dimensionaVideo();
   var ultimoDisegnoV = -1;
-  function disegnaVideo(t, b, visibile) {
+  function disegnaVideo(t, b, visibile, sc) {
     if (!gv) {
-      video.style.clipPath = b > 0 ? "inset(0 0 " + (b * 100).toFixed(2) + "% 0 round 10px)" : "";
+      // piano B senza WebGL: il video si vede dentro un cerchio grande quanto il buco
+      var rb = sc.buco * (Math.hypot(innerWidth / innerHeight, 1) + 0.5) * innerHeight;
+      cartaEl.style.clipPath = sc.buco >= 1 ? "" : "circle(" + rb.toFixed(1) + "px at " + (sc.bx * 100) + "% " + (sc.by * 100) + "%)";
       return;
     }
     if (!visibile) { if (ultimoDisegnoV !== 0) { gv.clear(gv.COLOR_BUFFER_BIT); ultimoDisegnoV = 0; } return; }
@@ -392,6 +447,8 @@
     if (!gv) return;
     gv.uniform2f(UV.u_res, telaV.width, telaV.height);
     gv.uniform1f(UV.u_b, b);
+    gv.uniform1f(UV.u_buco, sc.buco);
+    gv.uniform2f(UV.u_bc, sc.bx, sc.by);
     gv.uniform1f(UV.u_m, 10 * dpr);   // margine attorno al video: 10 px (Enrico 22/12; prima 15, poi 5)
     gv.uniform1f(UV.u_r, 10 * dpr);
     gv.uniform1f(UV.u_t, t);
@@ -426,7 +483,7 @@
     var mx = mouse.x * forza.v, my = mouse.y * forza.v;
 
     // palco: leggera rotazione 3D + scala
-    palco.style.transform = "scale(" + scala + ") rotateY(" + (mx * 2.2).toFixed(3) + "deg) rotateX(" + (-my * 1.6).toFixed(3) + "deg)";
+    palco.style.transform = palcoSotto.style.transform = "scale(" + scala + ") rotateY(" + (mx * 2.2).toFixed(3) + "deg) rotateX(" + (-my * 1.6).toFixed(3) + "deg)";
 
     // ogni livello si sposta in base alla sua profondità
     for (var i = 0; i < livelli.length; i++) {
@@ -438,7 +495,7 @@
     var sc = scorri(t);
     battiAli(t, P);
     // la nuvola che bruciava il video (u_b) è spenta dal 22/12: il video sfuma nell'antracite (vedi scorri)
-    disegnaVideo(t, 0, sc.buco > 0);
+    disegnaVideo(t, 0, sc.buco > 0, sc);
 
     if (piatto) {
       piatto.style.opacity = sfondo.p;
@@ -467,254 +524,74 @@
 
   window.addEventListener("resize", function () { adatta(); dimensionaTela(); dimensionaVideo(); ultimoDisegnoV = -1; if (!document.body.classList.contains("pronto")) posaLogo(); });
 
-  /* ---------- 5b. LO SCROLL ----------
-     P = quanti "schermi" hai scrollato (0 = inizio).
-     0    → 1    i due colibrì volano uno verso l'altro (posizioni del frame Figma "Homepage-scroll")
-     1    → 1.25 si toccano il becco: un lampo di luce
-     1.25 → 2.4  dal becco si apre un buco che brucia le nuvole: sotto c'è il video;
-                  gli altri pezzi si allontanano e rimpiccioliscono, i colibrì volano verso di noi
-     intanto      la frase grande sale a metà velocità e le sue righe si allargano (tengilemalamala.com)
-     poi          il video resta fermo, si scurisce e da sotto sale il manifesto (lxlcreative.co.uk) */
-  // Tre versioni del passaggio:
-  //  - "film" (predefinita): la danza vera fatta con Artlist, 144 fotogrammi che lo scroll manda avanti e indietro
-  //  - "giro": la danza calcolata dal codice (aggiungi ?giro all'indirizzo)
-  //  - "bacio": volano dritti fino a toccarsi il becco (aggiungi ?bacio)
-  var MODO = /bacio/.test(location.search) ? "bacio" : /giro/.test(location.search) ? "giro" : "film";
-  var DANZA = MODO === "giro", FILM = MODO === "film";
-  var BACIO = DANZA ? { x: 720, y: 372 }    // centro attorno a cui volteggiano
-                    : { x: 722, y: 367 };   // dove si toccano i becchi, nel frame 1440 x 810
-
-  /* La danza di Artlist: il video copre tutto il frame 1440 x 810 e parte esattamente dalla posa della home */
-  var film = { n: 144, foto: [], pronto: false, tela: null, ctx: null, ultimo: -1, giu: null };
-  if (FILM) {
-    /* Carico le 144 foto in ordine. La danza parte appena c'è la prima foto:
-       se una foto non è ancora arrivata (o il browser la scarta), si disegna la più vicina già pronta.
-       Prima bastava UNA foto non decodificata per lasciare gli uccellini senza danza. */
-    var preparaTela = function () {
-      if (film.tela) return;
-      film.giu = document.createElement("div");        // livello con la sua parallasse
-      film.giu.style.cssText = "position:absolute;inset:0;z-index:40;pointer-events:none;will-change:transform";
-      film.tela = document.createElement("canvas");
-      film.tela.width = 1440; film.tela.height = 810;
-      film.tela.style.cssText = "position:absolute;left:0;top:0;width:1440px;height:810px;opacity:0;transform-origin:" + BACIO.x + "px " + BACIO.y + "px";
-      film.ctx = film.tela.getContext("2d");
-      film.giu.appendChild(film.tela);
-      contenitore.appendChild(film.giu);
-      livelli.push({ el: film.giu, prof: 0.75, x: 0, y: 0 });
-      film.pronto = true;
-    };
-    film.ok = [];
-    var caricaFoto = function (i, tentativo) {
-      var fim = new Image();
-      fim.decoding = "async";
-      fim.onload = function () {
-        var fatto = function () { film.ok[i] = true; film.ultimo = -1; if (i === 0) preparaTela(); };
-        if (fim.decode) fim.decode().then(fatto, fatto); else fatto();
-      };
-      fim.onerror = function () { if (tentativo < 3) setTimeout(function () { caricaFoto(i, tentativo + 1); }, 800 * (tentativo + 1)); };
-      fim.src = "img/danza-v3/" + String(i).padStart(3, "0") + ".webp" + (tentativo ? "?r=" + tentativo : "");
-      film.foto[i] = fim;
-    };
-    for (var fi = 0; fi < film.n; fi++) caricaFoto(fi, 0);
-  }
-  function fotoVicina(f) {
-    for (var d = 0; d < film.n; d++) {
-      if (f - d >= 0 && film.ok[f - d]) return f - d;
-      if (f + d < film.n && film.ok[f + d]) return f + d;
-    }
-    return -1;
-  }
-  function disegnaFilm(f) {
-    f = fotoVicina(f);
-    if (f < 0 || f === film.ultimo) return;
-    film.ctx.clearRect(0, 0, 1440, 810);
-    film.ctx.drawImage(film.foto[f], 0, 0);
-    film.ultimo = f;
-  }
-
-  /* Bruciatura dei colibrì: la stessa formula dello shader dello sfondo, rifatta in JavaScript
-     su una griglia piccola (160 x 90), così i colibrì bruciano insieme alle nuvole. */
-  function hJ(x, y) { x = (x * 123.34) % 1; y = (y * 456.21) % 1; if (x < 0) x += 1; if (y < 0) y += 1;
-    var d = x * (x + 45.32) + y * (y + 45.32); x += d; y += d; var r = (x * y) % 1; return r < 0 ? r + 1 : r; }
-  function nJ(x, y) { var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
-    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
-    var a = hJ(ix, iy), b = hJ(ix + 1, iy), c = hJ(ix, iy + 1), d = hJ(ix + 1, iy + 1);
-    return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy; }
-  function fbmJ(x, y) { var v = 0, a = 0.5; for (var i = 0; i < 5; i++) { v += a * nJ(x, y); x *= 2.03; y *= 2.03; a *= 0.5; } return v; }
-  var GW = 160, GH = 90, maschera = document.createElement("canvas"), tinta = document.createElement("canvas");
-  maschera.width = tinta.width = GW; maschera.height = tinta.height = GH;
-  var mctx = maschera.getContext("2d"), tctx = tinta.getContext("2d");
-  var mdat = mctx.createImageData(GW, GH), tdat = tctx.createImageData(GW, GH);
-  // distanza dal bordo della bruciatura in un punto dello schermo (0..1): > 0 ancora nuvole, < 0 già carta
-  function bordo(sx, sy, buco, bx, by) {
-    var rs = innerWidth / innerHeight, qx = sx * rs, qy = sy;
-    var r2 = fbmJ(qx * 3, qy * 3) * 0.65 + fbmJ(qx * 11 + 3.7, qy * 11 + 3.7) * 0.35;
-    return Math.hypot((sx - bx) * rs, sy - by) - buco * (Math.hypot(rs, 1) + 0.5) + (r2 - 0.5) * 0.5 * Math.min(1, buco / 0.1);
-  }
-  function bruciaFilm(buco, bx, by) {
-    var r = film.tela.getBoundingClientRect(), W = innerWidth, H = innerHeight;
-    for (var j = 0; j < GH; j++) for (var i = 0; i < GW; i++) {
-      var sx = (r.left + (i + 0.5) / GW * r.width) / W, sy = (r.top + (j + 0.5) / GH * r.height) / H;
-      var eb = bordo(sx, sy, buco, bx, by);
-      var k = (j * GW + i) * 4;
-      var vivo = eb <= 0 ? 0 : eb >= 0.03 ? 1 : (eb / 0.03) * (eb / 0.03) * (3 - 2 * eb / 0.03);
-      mdat.data[k + 3] = vivo * 255;
-      var carbone = eb <= 0 ? 0 : 1 - Math.min(1, eb / 0.08);
-      tdat.data[k] = 255; tdat.data[k + 1] = 240; tdat.data[k + 2] = 228; tdat.data[k + 3] = carbone * 200;   // nuvola bianca calda sul bordo
-    }
-    mctx.putImageData(mdat, 0, 0); tctx.putImageData(tdat, 0, 0);
-    var c = film.ctx;
-    c.imageSmoothingEnabled = true;
-    c.globalCompositeOperation = "destination-in"; c.drawImage(maschera, 0, 0, 1440, 810);
-    c.globalCompositeOperation = "source-atop"; c.drawImage(tinta, 0, 0, 1440, 810);
-    c.globalCompositeOperation = "source-over";
-    film.ultimo = -1;          // il fotogramma è "sporcato": al prossimo giro va ridisegnato
-  }
-  var ELLISSE = 0.5;                        // il giro è schiacciato: sembra un cerchio visto di sbieco
-  var COPPIA = {
-    "picchiello-verdino": { x: 495.68, y: 338.84, rot: 19.99, curva: [-60, -170], via: -1 },
-    "picchietto-rosa":    { x: 904.88, y: 358.38, rot: -18.26, curva: [120, 90], via: 1 }
-  };
-  var bacio = $("#bacio"), lineeSvg = $("#linee"), scopri = $("#scopri");
+  /* ---------- 5b. LO SCROLL (Figma "Homepage first animation", 216:222, 22/12) ----------
+     P = quanti "schermi" hai scrollato (0 = inizio). Nei primi 2 schermi si passa per i frame
+     "Homepage 5" → "7" → "8" → "9" → "10" → "6" (uno ogni 0,4 schermi):
+     - il buco di nuvola si apre dal centro dello schermo (nel Figma un cerchio di 422, 686, 1008, 1374 px) e mostra il video;
+     - le quattro righe della frase grande si allargano di lato e il video le copre;
+     - fiori e uccelli vanno nelle posizioni dei frame passando sopra il video, poi escono dallo schermo;
+     - quando il video è intero entrano in alto la frase piccola e Menu.
+     Poi il video resta fermo, si scurisce e da sotto sale il manifesto (lxlcreative.co.uk).
+     La danza dei colibrì fatta con Artlist (img/danza-v3) è tolta finché non si rifà il video (Enrico 22/12). */
+  var APRE = 2.0;                                       // schermi di scroll per aprire tutto
+  var RAGGI = [0, 211, 343, 504, 687, 1100];            // raggio del buco nei frame 5, 7, 8, 9, 10 e "6" (px del palco: 1100 copre tutto)
+  var MRAGGI = pendenze(RAGGI);
+  // di quanto si sposta di lato ogni riga quando il diametro del buco è 554 (frame 7-8) e 1191 (frame 9-10)
+  var RIGHE_DX = [[-144, -291], [206, 465], [-274, -544], [192, 391]];
+  var scopri = $("#scopri"), manifestoFrase = document.querySelector(".m-frase");
   var righeScopri = Array.prototype.slice.call(document.querySelectorAll(".sr"));
   var scrollGiu = $("#scrollGiu");
-  var P = 0, Pprima = 0, scrollAttivo = false, videoParte = false;
-  bacio.style.left = BACIO.x + "px"; bacio.style.top = BACIO.y + "px";
+  var P = 0, scrollAttivo = false, videoParte = false, mSu = false;
 
   function lim(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function tratto(a, b, v) { return lim((v - a) / (b - a)); }
   function dolce(v) { return v * v * (3 - 2 * v); }
-  function inOut(v) { return v < .5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2; }
 
   function scorri(t) {
     var pronto = document.body.classList.contains("pronto");
     var meta = pronto ? scrollY / innerHeight : 0;
     P += (meta - P) * (lenis ? 0.14 : 0.085);   // con lo scroll morbido serve meno ritardo qui
     if (Math.abs(meta - P) < 0.0005) P = meta;
-    var vel = Math.abs(P - Pprima); Pprima = P;
     // SCROLL in basso: svanisce nei primi passi dello scroll e torna quando risali all'inizio
     scrollGiu.style.opacity = (1 - tratto(0.01, 0.15, P)).toFixed(3);
 
-    var volo = inOut(tratto(0, 1, P));
-    // FILM: tutto quello che viene dopo la danza parte prima, mentre i colibrì volano ancora
-    var Pd = FILM ? P + 0.47 : P;
-    var lampo = DANZA ? 0.55 * Math.exp(-Math.pow((P - 1.22) / 0.13, 2))
-              : FILM ? 0
-                     : Math.exp(-Math.pow((P - 1.08) / 0.11, 2));
-    var buco = inOut(tratto(1.22, 2.4, Pd));
-    var via = dolce(tratto(1.4, 2.3, Pd));
-    var spinta = 0.12 * volo + 0.88 * dolce(tratto(1.2, 2.3, Pd));
-    var ui = inOut(tratto(1.25, 2.25, Pd));
-
-    // centro del buco sullo schermo (0..1)
-    var bx = (innerWidth / 2 + (BACIO.x - 720) * scala) / innerWidth;
-    var by = (innerHeight / 2 + (BACIO.y - 405) * scala) / innerHeight;
+    // apre: 0 = frame "Homepage 5", 1 = video intero ("Homepage 6"); f = a che frame siamo (0 = "5", 1 = "7", 2 = "8", 3 = "9", 4 = "10", 5 = "6")
+    var apre = tratto(0, APRE, P), f = apre * 5;
+    var raggio = curva(RAGGI, MRAGGI, f);
+    var buco = apre >= 1 ? 1 : Math.min(1, raggio * scala / innerHeight / (Math.hypot(innerWidth / innerHeight, 1) + 0.5));
+    var bx = 0.5, by = 0.5;                              // il centro dello schermo, come il cerchio nel Figma
 
     if (!pronto && !scrollAttivo) return { buco: 0, bx: bx, by: by };
     scrollAttivo = P > 0.0005;
 
-    // FILM: la tela con la danza prende il posto dei due colibrì appena inizi a scrollare
-    var usaFilm = FILM && film.pronto && P > 0.002;
-    var dissolvi = dolce(tratto(0.002, 0.04, P));      // dal disegno al primo fotogramma, sfumando
-    if (FILM && film.pronto) {
-      if (usaFilm && buco < 0.75) {
-        var f = Math.round(tratto(0, 1.25, P) * (film.n - 1));   // fermo lo scroll, ferma la danza
-        disegnaFilm(f);
-        if (buco > 0) bruciaFilm(buco, bx, by);
-        film.tela.style.opacity = dissolvi.toFixed(3);
-      } else film.tela.style.opacity = 0;
-    }
-
+    // fiori e uccelli: passano per le posizioni dei frame; dopo il "10" continuano e vanno fuori dallo schermo, sfumando
+    var esci = dolce(tratto(0.8, 1, apre)), via = 650 * esci * esci;
+    var svanisce = (1 - dolce(tratto(0.88, 1, apre))).toFixed(3);
     PEZZI.forEach(function (p) {
-      var el = p.nodi.el, c = COPPIA[p[0]];
-      if (c && FILM && film.pronto) {
-        el.style.visibility = dissolvi >= 1 ? "hidden" : "";
-        el.style.opacity = (1 - dissolvi).toFixed(3);
-      }
-      if (c && usaFilm) {
-        return;
-      } else if (c && DANZA) {
-        // DANZA: i due colibrì girano uno attorno all'altro, sempre opposti, stringendo il cerchio;
-        // quando passano "davanti" diventano più grandi, quando passano "dietro" più piccoli,
-        // e si voltano nella direzione in cui volano. Poi la spirale si allarga verso di noi.
-        var x0 = p[1], y0 = p[2];
-        var dx0 = x0 - BACIO.x, dy0 = (y0 - BACIO.y) / ELLISSE;
-        var r0 = Math.hypot(dx0, dy0), th0 = Math.atan2(dy0, dx0);
-        var stringe = dolce(tratto(0, 1, P));
-        var th = th0 + Math.PI * 2 * 1.25 * P;
-        var r = r0 + (165 - r0) * stringe + 24 * Math.sin(P * Math.PI * 3) * stringe + 950 * via * via;
-        var x = BACIO.x + r * Math.cos(th);
-        var y = BACIO.y + ELLISSE * r * Math.sin(th) - 50 * Math.sin(Math.PI * tratto(0, 1.2, P));
-        var entra = dolce(tratto(0, 0.22, P));             // passaggio morbido dalla posa iniziale
-        var dav = Math.sin(th);                            // +1 davanti, -1 dietro
-        var verso = -dav / (Math.abs(dav) + 0.3);          // +1 vola verso destra, -1 verso sinistra
-        var nat = c.via === -1 ? 1 : -1;                   // verso in cui guarda il disegno originale
-        var sx = 1 + (verso * nat - 1) * entra;            // si gira passando per "di profilo"
-        var giro = (c.rot - p[5]) * entra + 12 * Math.cos(th) * verso * entra;
-        x -= (gsap.getProperty(p.nodi.vola, "x") || 0) * entra;
-        y -= (gsap.getProperty(p.nodi.vola, "y") || 0) * entra;
-        var batti = 1 + Math.sin(t * 34) * (0.015 + Math.min(1, vel * 30) * 0.04) * entra;
-        var sc = (1 + 0.2 * dav * entra) * (1 + 1.3 * via * via);
-        el.style.transform = "translate(" + (x - x0).toFixed(2) + "px," + (y - y0).toFixed(2) + "px) rotate(" + giro.toFixed(2) + "deg) scale(" + (sc * sx).toFixed(3) + "," + (sc * batti).toFixed(3) + ")";
-        el.style.opacity = (1 - dolce(tratto(0.35, 0.9, via))).toFixed(3);
-        el.style.filter = via > 0.01 ? "blur(" + (via * 12).toFixed(1) + "px)" : (dav < -0.3 && entra > 0 ? "blur(" + ((-dav - 0.3) * 3 * entra).toFixed(1) + "px)" : "");
-        el.style.zIndex = entra > 0 ? (dav > 0 ? 41 : 39) : 30;
-      } else if (c) {
-        // volo su una curva (Bézier) dalla posizione iniziale a quella del bacio
-        var x0 = p[1], y0 = p[2], cx = (x0 + c.x) / 2 + c.curva[0], cy = (y0 + c.y) / 2 + c.curva[1];
-        var u = volo, k = 1 - u;
-        var x = k * k * x0 + 2 * k * u * cx + u * u * c.x;
-        var y = k * k * y0 + 2 * k * u * cy + u * u * c.y;
-        var giro = (c.rot - p[5]) * u + Math.sin(Math.PI * u) * 9 * c.via;   // si inclina in curva
-        // mentre si avvicinano smettono di ondeggiare, così i becchi si toccano davvero
-        var ferma = dolce(tratto(0.45, 1, P)) * (1 - via);
-        x -= (gsap.getProperty(p.nodi.vola, "x") || 0) * ferma;
-        y -= (gsap.getProperty(p.nodi.vola, "y") || 0) * ferma;
-        // battito d'ali: piccolo "tremolio" quando lo scroll è veloce
-        var batti = 1 + Math.sin(t * 34) * Math.min(1, vel * 30) * 0.05;
-        // poi volano verso di noi e fuori dallo schermo
-        x += c.via * 520 * via * via; y += -60 * via;
-        var sc = 1 + 1.5 * via * via;
-        el.style.transform = "translate(" + (x - x0).toFixed(2) + "px," + (y - y0).toFixed(2) + "px) rotate(" + giro.toFixed(2) + "deg) scale(" + sc.toFixed(3) + "," + (sc * batti).toFixed(3) + ")";
-        el.style.opacity = (1 - dolce(tratto(0.35, 0.9, via))).toFixed(3);
-        el.style.filter = via > 0.01 ? "blur(" + (via * 12).toFixed(1) + "px)" : "";
-        el.style.zIndex = via > 0 ? 40 : 30;
-      } else {
-        // gli altri si allontanano dal punto del bacio e rimpiccioliscono
-        var dx = p[1] - BACIO.x, dy = p[2] - BACIO.y, d = Math.hypot(dx, dy) || 1;
-        var forzaSp = spinta * (420 + d * 0.55);
-        var s2 = 1 - 0.32 * spinta;
-        el.style.transform = "translate(" + (dx / d * forzaSp).toFixed(2) + "px," + (dy / d * forzaSp).toFixed(2) + "px) scale(" + s2.toFixed(3) + ")";
-        el.style.opacity = (1 - dolce(tratto(0.55, 1, spinta))).toFixed(3);
-      }
+      var x = curva(p.kx, p.mx, f), y = curva(p.ky, p.my, f);
+      var ox = x - 720, oy = y - 405, od = Math.hypot(ox, oy) || 1;
+      x += ox / od * via; y += oy / od * via;
+      var r = p.r ? curva(p.r, p.mr, Math.min(f, 4)) : 0;
+      p.nodi.el.style.transform = "translate(" + (x - p.kx[0]).toFixed(2) + "px," + (y - p.ky[0]).toFixed(2) + "px)" + (r ? " rotate(" + r.toFixed(2) + "deg)" : "");
+      p.nodi.el.style.opacity = svanisce;
     });
 
-    // La frase grande, come su tengilemalamala.com: scorrendo sale a metà velocità e le righe si allargano,
-    // la 1ª e la 3ª verso destra, la 2ª e la 4ª verso sinistra (7,5 px ogni 100 px di scroll). Svanisce col buco, come le linee.
-    var giu = P * innerHeight / scala;                     // quanto hai scrollato, in pixel del palco
-    frasona.style.transform = "translate3d(0," + (-0.5 * giu).toFixed(1) + "px,0)";
-    for (var q = 0; q < vaFrase.length; q++) vaFrase[q].style.transform = "translate3d(" + ((q % 2 ? -1 : 1) * 0.075 * giu).toFixed(1) + "px,0,0)";
-    frasona.style.opacity = (1 - dolce(tratto(0, 0.3, buco))).toFixed(3);
+    // la frase grande: le righe si allargano di lato (1ª e 3ª a sinistra, 2ª e 4ª a destra) mentre il buco cresce;
+    // restano alla stessa altezza e il video le copre
+    var diam = 2 * raggio;
+    for (var q = 0; q < vaFrase.length; q++) {
+      var a = RIGHE_DX[q][0], b = RIGHE_DX[q][1];
+      var dx = diam <= 554 ? a * diam / 554 : a + (b - a) * (diam - 554) / (1191 - 554);
+      vaFrase[q].style.transform = "translate3d(" + dx.toFixed(1) + "px,0,0)";
+    }
 
-    // il lampo del bacio
-    bacio.style.opacity = (lampo * (1 - buco)).toFixed(3);
-    bacio.style.transform = "translate(-50%,-50%) scale(" + (0.3 + lampo * 0.9 + buco * 2).toFixed(3) + ")";
+    // la testata (frase piccola e Menu) entra quando il video è intero (Figma "Homepage 6") ed esce se risali
+    if (!inAlto && apre >= 0.95) vaiInAlto(true);
+    else if (inAlto && apre < 0.85) vaiInAlto(false);
+    testata.classList.toggle("su-fondo", apre > 0.6);
 
-    // Passo 1 (frame "Homepage 2"): appena scorri entra la testata: la frase piccola in alto a sinistra,
-    // la parola Menu in alto a destra e sotto si apre il menu a tendina. Torna indietro se risali.
-    if (!inAlto && P > 0.3) vaiInAlto(true);
-    else if (inAlto && P < 0.2) vaiInAlto(false);
-
-    // Passo 2 (frame "Homepage 3"): le linee svaniscono mentre le nuvole bruciano e scoprono il video
-    lineeSvg.style.opacity = (1 - dolce(tratto(0, 0.3, buco))).toFixed(3);
-    // quando arriva il video il menu si chiude da solo (si riapre con la parola Menu)
-    var suVideo = buco > 0.3;
-    testata.classList.toggle("su-fondo", suVideo);
-    if (suVideo && !eraSuVideo && aperta && apertaDaSola) apri(false, true);
-    if (!suVideo && eraSuVideo && !aperta && inAlto) apri(true, true);
-    eraSuVideo = suVideo;
-    // la frase sul video sale quando il video è tutto scoperto
-    var frasePronta = buco > 0.6;
+    // la frase sul video sale appena il video è tutto scoperto
+    var frasePronta = P > APRE + 0.08;
     if (frasePronta !== scopriFuori) {
       scopriFuori = frasePronta;
       gsap.to(".sr > span", frasePronta
@@ -722,7 +599,7 @@
         : { yPercent: 130, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
     }
 
-    // Passo 3 (Figma "Homepage 6", 216:191, 22/12), come su lxlcreative.co.uk: il video resta fermo e, mentre passa
+    // Passo 3 (Figma "Homepage 6", "11", "12", "13"), come su lxlcreative.co.uk: il video resta fermo e, mentre passa
     // il primo schermo (vuoto) del manifesto, si scurisce fino al 60% di Antracite 900 (velo .carta::after; lxlcreative
     // arriva al 50% di nero) e la frase sul video svanisce. Poi da sotto sale il testo del manifesto e scorre sopra il video.
     var hs = innerHeight, mt = manifestoEl ? manifestoEl.getBoundingClientRect().top : 9e9;
@@ -734,8 +611,11 @@
       if (mSfuma) mSfuma.style.opacity = (scuro / 0.6).toFixed(3);   // la sfumatura in basso arriva con lo scuro
     }
     scopri.style.opacity = (1 - dolce(tratto(0.95 * hs, 0.55 * hs, mt))).toFixed(3);
+    // il bottone "Find your starting point" compare fermo in basso quando il testo comincia a salire (Figma "Homepage 11")
+    var su = !!manifestoFrase && manifestoFrase.getBoundingClientRect().top < hs * 0.97;
+    if (su !== mSu) { mSu = su; document.body.classList.toggle("m-su", su); }
 
-    // il video parte quando le nuvole cominciano a bruciare e si ferma quando la pagina color carta copre lo schermo
+    // il video parte quando si apre il buco e si ferma quando la pagina color carta copre lo schermo
     var serveVideo = buco > 0 && pt > 0;
     if (serveVideo && !videoParte) { videoParte = true; var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
     if (!serveVideo && videoParte) { videoParte = false; video.pause(); }
@@ -744,21 +624,20 @@
   }
 
   // L'entrata della testata (su = true) e il ritorno (su = false)
-  var inAlto = false, tlAlto = null, scuroPrima = -1, eraSuVideo = false, scopriFuori = false;
+  var inAlto = false, tlAlto = null, scuroPrima = -1, scopriFuori = false;
   function vaiInAlto(su) {
     inAlto = su;
     if (tlAlto) tlAlto.kill();
     testata.classList.toggle("attiva", su);
     var tl = tlAlto = gsap.timeline();
     if (su) {
-      // il logo fa un piccolo respiro mentre entrano frase piccola e Menu (prima uscivano titolo e menu dal riquadro:
-      // ora il riquadro non c'è più e tutto parte 0,3 s prima)
+      // il logo fa un piccolo respiro mentre entrano frase piccola e Menu. Il menu a tendina non si apre più da solo
+      // (Enrico 22/12: nei frame "Homepage 5"-"10" sopra le nuvole c'è solo il logo)
       tl.to("#logo .marchio", { scale: 0.94, duration: 0.45, ease: "power2.in" }, 0)
         .to("#logo .marchio", { scale: 1, duration: 0.9, ease: "expo.out" }, 0.35)
         .to(".t-frase .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.08 }, 0.3)
         .add(function () { document.querySelectorAll(".t-frase [data-mescola]").forEach(function (el, i) { mescola(el, 0.6, i * 0.1); }); }, 0.3)
-        .to(".hamburger .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.38)
-        .add(function () { if (!eraSuVideo) apri(true, true); }, 0.5);
+        .to(".hamburger .fr > span", { yPercent: 0, duration: 0.9, ease: "expo.out" }, 0.38);
     } else {
       apri(false, true);
       tl.to(".t-frase .fr > span", { yPercent: 130, duration: 0.45, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 0)
@@ -874,7 +753,7 @@
     linee.forEach(function (l) { l.style.strokeDashoffset = l.dataset.lung; l.style.opacity = 1; });
     document.querySelectorAll("[data-mescola]").forEach(function (el) { if (el.dataset.testo) el.textContent = el.dataset.testo; });
     gsap.set(tutteLettere, { y: 0, yPercent: 110 });
-    inAlto = false; scuroPrima = -1; eraSuVideo = false; scopriFuori = false; if (tlAlto) tlAlto.kill();
+    inAlto = false; scuroPrima = -1; scopriFuori = false; mSu = false; document.body.classList.remove("m-su"); if (tlAlto) tlAlto.kill();
     aperta = false; apertaDaSola = false; if (tlTendina) tlTendina.kill();
     testata.classList.remove("attiva", "aperta", "su-fondo");
     gsap.set(".tendina", { visibility: "hidden" });
@@ -913,13 +792,13 @@
     // fiori e uccelli
     var cx = W / 2, cy = H / 2;
     var ordine = PEZZI.slice().sort(function (a, b) {
-      var pa = { fiore: 0, uccello: 1, piccolo: 2 }[a[7]], pb = { fiore: 0, uccello: 1, piccolo: 2 }[b[7]];
-      return pa - pb || b[6] - a[6];
+      var pa = { fiore: 0, uccello: 1, piccolo: 2 }[a.tipo], pb = { fiore: 0, uccello: 1, piccolo: 2 }[b.tipo];
+      return pa - pb || b.prof - a.prof;
     });
     ordine.forEach(function (p, i) {
-      var dx = p[1] - cx, dy = p[2] - cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var dx = p.kx[0] - cx, dy = p.ky[0] - cy, len = Math.sqrt(dx * dx + dy * dy) || 1;
       dx /= len; dy /= len;
-      var tipo = p[7], quando = 0.55 + i * 0.09 + (tipo === "uccello" ? 0.35 : tipo === "piccolo" ? 0.6 : 0);
+      var tipo = p.tipo, quando = 0.55 + i * 0.09 + (tipo === "uccello" ? 0.35 : tipo === "piccolo" ? 0.6 : 0);
       var da;
       if (tipo === "fiore") {
         da = { x: dx * 220, y: dy * 220, scale: 1.25, rotation: (i % 2 ? 8 : -8), filter: "blur(18px)", opacity: 0 };
@@ -948,9 +827,9 @@
   // dopo l'entrata, uccelli e insetti respirano piano (su e giù, leggera rotazione)
   function fluttua() {
     PEZZI.forEach(function (p, i) {
-      var amp = p[7] === "fiore" ? 4 : p[7] === "uccello" ? 9 : 7;
+      var amp = p.tipo === "fiore" ? 4 : p.tipo === "uccello" ? 9 : 7;
       gsap.to(p.nodi.vola, {
-        y: (i % 2 ? 1 : -1) * amp, x: (i % 3 - 1) * amp * 0.6, rotation: (i % 2 ? 1 : -1) * (p[7] === "fiore" ? 0.8 : 2),
+        y: (i % 2 ? 1 : -1) * amp, x: (i % 3 - 1) * amp * 0.6, rotation: (i % 2 ? 1 : -1) * (p.tipo === "fiore" ? 0.8 : 2),
         duration: 2.6 + (i % 5) * 0.45, ease: "sine.inOut", yoyo: true, repeat: -1
       });
     });

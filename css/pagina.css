@@ -54,19 +54,25 @@
    La sezione è trasparente e sta prima della pagina color carta: sotto si vede il video fermo.
    Il primo schermo è vuoto: lì il video si scurisce (intro.js, "--scuro"); poi sale la frase e scorre normale.
    Frase: Loos Wide Regular 48, interlinea 1,1, spaziatura -1,6, Carta 100, centrata, larga 508;
-   "freedom" e "Venice" in Trirong Light corsivo, Giallo bronzo 200. Il bottone sta 110 sotto la frase.
+   "freedom" e "Venice" in Trirong Light corsivo, Giallo bronzo 200.
+   Il bottone (Figma "Homepage 11"-"13") resta fermo in basso al centro, a 41 px dal fondo, e il testo ci passa sotto:
+   compare quando sale il testo (intro.js, classe "m-su") e lo copre la pagina color carta quando arriva.
    In basso una sfumatura antracite alta il 20% dello schermo (lxlcreative: 156 px su 779) resta ferma sullo schermo
    e compare insieme allo scuro (intro.js), così il testo nasce dal buio. */
-/* la sezione non fa "pila" a sé (niente z-index): così la frase sta sotto la sfumatura e il bottone sopra,
-   e nel riposo del Figma (bottone a 41 px dal fondo) il bottone non viene scurito */
+/* la sezione non fa "pila" a sé (niente z-index): così la frase (5) sta sopra il video (3) e sotto la sfumatura (6),
+   e il bottone (7) sopra tutte e due */
 .manifesto { position: relative; color: var(--carta-100); }
 .manifesto::before { content: ""; display: block; height: 100vh; }
-.m-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(110px * var(--k)); padding-bottom: 45vh; }
-.m-frase { position: relative; z-index: 2; width: calc(508px * var(--k)); text-align: center; font-family: var(--largo); font-weight: 400;
+.m-dentro { display: flex; flex-direction: column; align-items: center; padding-bottom: 45vh; }
+.m-frase { position: relative; z-index: 5; width: calc(508px * var(--k)); text-align: center; font-family: var(--largo); font-weight: 400;
   font-size: calc(48px * var(--k)); line-height: 1.1; letter-spacing: calc(-1.6px * var(--k)); }
-.manifesto .bottone-carta { position: relative; z-index: 3; }
+.manifesto .bottone-carta { position: fixed; left: 50%; bottom: calc(41px * var(--k)); z-index: 7;
+  opacity: 0; visibility: hidden; transform: translate(-50%, calc(14px * var(--k)));
+  transition: opacity .6s ease, transform .9s cubic-bezier(.16, 1, .3, 1), visibility 0s linear .6s; }
+body.m-su .manifesto .bottone-carta { opacity: 1; visibility: visible; transform: translate(-50%, 0);
+  transition: opacity .6s ease, transform .9s cubic-bezier(.16, 1, .3, 1), visibility 0s; }
 .m-frase em { font-family: var(--serif); font-style: italic; font-weight: 300; color: var(--bronzo-200); }
-.m-sfuma { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; height: 20vh; pointer-events: none; opacity: 0;
+.m-sfuma { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; height: 20vh; pointer-events: none; opacity: 0;
   background: linear-gradient(to top, var(--antracite-900), rgba(39, 42, 38, 0)); }
 body.coperto .m-sfuma { display: none; }
 .bottone-carta { display: inline-flex; align-items: center; justify-content: center; height: calc(42px * var(--k)); padding: 0 calc(18px * var(--k)) calc(2px * var(--k));
