@@ -77,6 +77,7 @@
 
   // Cose legate allo scorrimento, una volta per fotogramma
   var testata = document.getElementById("testata");
+  var craft = document.getElementById("craftsmanship");
   var foto = pagina.querySelector(".foto-larga"), ritratto = pagina.querySelector(".chi-foto img");
   var k = 1;
   function misura() { k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--k")) || 1; }
@@ -87,6 +88,8 @@
     // quando la carta arriva sotto la testata, la testata prende il fondo carta e i testi verdi
     // (sopra il video e il manifesto resta trasparente e chiara, come su lxlcreative.co.uk)
     if (testata) testata.classList.toggle("su-carta", pagina.getBoundingClientRect().top < 92 * k);
+    // sopra Craftsmanship (fondo Carta 25) la fascia della testata prende lo stesso colore
+    if (testata && craft) { var rc = craft.getBoundingClientRect(); testata.classList.toggle("su-carta25", rc.top < 92 * k && rc.bottom > 46 * k); }
     parole.forEach(function (p) {
       var r = p.el.getBoundingClientRect();
       var t = calmo ? 1 : tra(h * 0.85, h * 0.25 - r.height * 0.5, r.top);

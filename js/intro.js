@@ -684,8 +684,10 @@
       e.preventDefault();
       if (!document.body.classList.contains("pronto")) return;
       if (aperta) apri(false, false);
-      if (lenis) lenis.scrollTo(dove, { duration: 2.4, offset: -10 });
-      else window.scrollTo({ top: dove.getBoundingClientRect().top + scrollY - 10, behavior: "smooth" });
+      // di solito 10 px sopra la sezione; se la sezione ha uno "scroll-margin-top" nel CSS (Craftsmanship) vale quello
+      var su = parseFloat(getComputedStyle(dove).scrollMarginTop) || 10;
+      if (lenis) lenis.scrollTo(dove, { duration: 2.4, offset: -su });
+      else window.scrollTo({ top: dove.getBoundingClientRect().top + scrollY - su, behavior: "smooth" });
     });
   });
 
