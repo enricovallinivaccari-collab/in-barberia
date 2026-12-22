@@ -384,12 +384,6 @@
     datiNuvola(gv, UV);
     gv.drawArrays(gv.TRIANGLES, 0, 6);
   }
-  // distanza dalla linea del fuoco del video in un punto dello schermo (0..1): > 0 ancora video, < 0 già carta
-  function bordoVideo(sx, sy, b) {
-    var rs = innerWidth / innerHeight, qx = sx * rs, qy = sy;
-    var r2 = fbmJ(qx * 3, qy * 3) * 0.65 + fbmJ(qx * 11 + 3.7, qy * 11 + 3.7) * 0.35;
-    return -(sy - (1.12 - b * 1.5) + (r2 - 0.5) * 0.2 * Math.min(1, b / 0.08));
-  }
 
   /* ---------- 4. Mouse: posizione morbida da -1 a 1 ---------- */
   var mira = { x: 0, y: 0 }, mouse = { x: 0, y: 0 }, forza = { v: 0 };
@@ -429,7 +423,8 @@
 
     var sc = scorri(t);
     battiAli(t, P);
-    disegnaVideo(t, sc.b2 || 0, sc.buco > 0 && (sc.b2 || 0) < 1);
+    // la nuvola che bruciava il video (u_b) è spenta dal 22/12: il video sfuma nell'antracite (vedi scorri)
+    disegnaVideo(t, 0, sc.buco > 0);
 
     if (piatto) {
       piatto.style.opacity = sfondo.p;
@@ -567,8 +562,6 @@
     "picchietto-rosa":    { x: 904.88, y: 358.38, rot: -18.26, curva: [120, 90], via: 1 }
   };
   var bacio = $("#bacio"), lineeSvg = $("#linee"), scopri = $("#scopri");
-  // tutto ciò che passa dal chiaro al verde quando il video brucia e lo scopre sulla carta
-  var daTingere = [$("#tFrase"), logo, hamburger];
   var righeScopri = Array.prototype.slice.call(document.querySelectorAll(".sr"));
   var scrollGiu = $("#scrollGiu");
   var P = 0, Pprima = 0, scrollAttivo = false, videoParte = false;
@@ -709,38 +702,30 @@
         : { yPercent: 130, duration: 0.5, ease: "power3.in", stagger: { each: 0.05, from: "end" }, overwrite: true });
     }
 
-    // Passo 3 (frame "Homepage 4"): scendendo ancora, il video brucia dal basso verso l'alto e resta la carta.
-    // Il fuoco segue il bordo della pagina color carta che sale (come Shopify, sezione Sidekick): la linea del
-    // fuoco sta poco sopra il bordo, la frase sul video sale appena sopra il fuoco e subito sotto arriva il testo
-    // della pagina, senza buchi. Frase piccola, logo e hamburger diventano verdi quando il fuoco li raggiunge.
+    // Passo 3 (Figma 167:11, 22/12): scendendo ancora sale il manifesto su Antracite 900 e il video ci sfuma dentro,
+    // come all'inizio di dwell.au (non più la nuvola): sopra la sezione c'è una sfumatura alta il 40% dello schermo
+    // (pagina.css, .p-manifesto::before) e intanto tutto il video si scurisce fino al 70% (velo .carta::after).
+    // La frase sul video sale appena sopra il bordo della sezione. La testata resta chiara sopra l'antracite
+    // e diventa verde quando arriva la carta (pagina.js, classe su-carta).
     var hs = innerHeight, pt = paginaEl ? paginaEl.getBoundingClientRect().top : 9e9;
-    var b2 = Math.max(0, Math.min(1, (1.12 - (pt / hs - 0.09)) / 1.5));
+    var scuro = 0.7 * dolce(tratto(hs, 0.15 * hs, pt));
+    if (Math.abs(scuro - scuroPrima) > 0.001 || (scuro === 0 && scuroPrima !== 0)) {
+      scuroPrima = scuro;
+      cartaEl.style.setProperty("--scuro", scuro.toFixed(3));
+    }
     var fondoScopri = hs - 37 * Math.max(0.8, Math.min(1.6, innerWidth / W));
     scopri.style.transform = "translateY(" + Math.min(0, pt - 0.21 * hs - fondoScopri).toFixed(1) + "px)";
-    if (b2 !== b2Prima) {
-      b2Prima = b2;
-      for (var q = 0; q < daTingere.length; q++) {
-        var el2 = daTingere[q], v = 0;
-        if (b2 >= 1) v = 1;
-        else if (b2 > 0) {
-          var rr = el2.getBoundingClientRect();
-          v = lim(-bordoVideo((rr.left + rr.width / 2) / innerWidth, (rr.top + rr.height / 2) / innerHeight, b2) / 0.03);
-        }
-        // da Neutro 100 (229,225,230, testata sul video) al verde profondo #004C42 (0,76,66)
-        el2.style.color = v <= 0 ? "" : "rgb(" + Math.round(229 - 229 * v) + "," + Math.round(225 - 149 * v) + "," + Math.round(230 - 164 * v) + ")";
-      }
-    }
 
-    // il video parte quando le nuvole cominciano a bruciare e si ferma quando è bruciato del tutto
-    var serveVideo = buco > 0 && b2 < 1;
+    // il video parte quando le nuvole cominciano a bruciare e si ferma quando il manifesto copre lo schermo
+    var serveVideo = buco > 0 && pt > 0;
     if (serveVideo && !videoParte) { videoParte = true; var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); }
     if (!serveVideo && videoParte) { videoParte = false; video.pause(); }
 
-    return { buco: buco, bx: bx, by: by, b2: b2 };
+    return { buco: buco, bx: bx, by: by };
   }
 
   // Il passaggio riquadro → testata, riga per riga (su = true) e ritorno (su = false)
-  var inAlto = false, tlAlto = null, b2Prima = -1, eraSuVideo = false, scopriFuori = false;
+  var inAlto = false, tlAlto = null, scuroPrima = -1, eraSuVideo = false, scopriFuori = false;
   function vaiInAlto(su) {
     inAlto = su;
     if (tlAlto) tlAlto.kill();
@@ -876,13 +861,12 @@
     linee.forEach(function (l) { l.style.strokeDashoffset = l.dataset.lung; l.style.opacity = 1; });
     document.querySelectorAll("[data-mescola]").forEach(function (el) { if (el.dataset.testo) el.textContent = el.dataset.testo; });
     gsap.set(".tr > span", { opacity: 0, y: 0, yPercent: 0 });
-    inAlto = false; b2Prima = -1; eraSuVideo = false; scopriFuori = false; if (tlAlto) tlAlto.kill();
+    inAlto = false; scuroPrima = -1; eraSuVideo = false; scopriFuori = false; if (tlAlto) tlAlto.kill();
     aperta = false; apertaDaSola = false; if (tlTendina) tlTendina.kill();
     testata.classList.remove("attiva", "aperta", "su-fondo");
     gsap.set(".tendina", { visibility: "hidden" });
     gsap.set(".fr > span, .fv > span", { y: 0, yPercent: 130 });
     gsap.set(".sr > span", { y: 0, yPercent: 130 });
-    daTingere.forEach(function (el) { el.style.color = ""; });
     righeScopri.forEach(function (r) { r.style.opacity = ""; });
     gsap.set(".voce > span", { y: 0, yPercent: 130 });
     gsap.set(".sg-dentro", { autoAlpha: 0, y: 12 });

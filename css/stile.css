@@ -45,6 +45,8 @@ a { color: inherit; text-decoration: none; }
 .video { position: absolute; left: 10px; top: 10px; width: calc(100% - 20px); height: calc(100% - 20px); object-fit: cover; border-radius: 10px; opacity: 0; }
 .carta.senza-gl .video { opacity: 1; box-shadow: 0 0 0 10px var(--antracite-900); }   /* piano B senza WebGL: anche qui il margine è antracite */
 .tela-video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Il velo che scurisce il video (e la frase) mentre sale il manifesto antracite: l'opacità la dà intro.js in --scuro */
+.carta::after { content: ""; position: absolute; inset: 0; background: var(--antracite-900); opacity: var(--scuro, 0); pointer-events: none; }
 /* La frase sul video (Figma 157:129, 22/12): Loos Wide Black 45, Carta 100 (prima giallo bronzo), interlinea 1,15, in basso a sinistra.
    Il kit web ha Loos Wide solo 400 e 700: finché non si aggiunge il Black, il browser mostra il Bold */
 .scopri { position: absolute; left: calc(36px * var(--k)); bottom: calc(36px * var(--k)); color: var(--carta-100);
