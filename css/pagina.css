@@ -57,11 +57,14 @@
    "freedom" e "Venice" in Trirong Light corsivo, Giallo bronzo 200. Il bottone sta 110 sotto la frase.
    In basso una sfumatura antracite alta il 20% dello schermo (lxlcreative: 156 px su 779) resta ferma sullo schermo
    e compare insieme allo scuro (intro.js), così il testo nasce dal buio. */
-.manifesto { position: relative; z-index: 2; color: var(--carta-100); }
+/* la sezione non fa "pila" a sé (niente z-index): così la frase sta sotto la sfumatura e il bottone sopra,
+   e nel riposo del Figma (bottone a 41 px dal fondo) il bottone non viene scurito */
+.manifesto { position: relative; color: var(--carta-100); }
 .manifesto::before { content: ""; display: block; height: 100vh; }
 .m-dentro { display: flex; flex-direction: column; align-items: center; gap: calc(110px * var(--k)); padding-bottom: 45vh; }
-.m-frase { width: calc(508px * var(--k)); text-align: center; font-family: var(--largo); font-weight: 400;
+.m-frase { position: relative; z-index: 2; width: calc(508px * var(--k)); text-align: center; font-family: var(--largo); font-weight: 400;
   font-size: calc(48px * var(--k)); line-height: 1.1; letter-spacing: calc(-1.6px * var(--k)); }
+.manifesto .bottone-carta { position: relative; z-index: 3; }
 .m-frase em { font-family: var(--serif); font-style: italic; font-weight: 300; color: var(--bronzo-200); }
 .m-sfuma { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; height: 20vh; pointer-events: none; opacity: 0;
   background: linear-gradient(to top, var(--antracite-900), rgba(39, 42, 38, 0)); }
