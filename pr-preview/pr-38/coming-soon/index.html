@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In Barberia Venezia · Bespoke eyewear handcrafted in Venice</title>
+<meta name="description" content="Bespoke eyewear in acetate and buffalo horn, handcrafted in our ateliers in Venice and Treviso. Our new website is coming soon.">
+<!-- Anteprima: Google non la deve indicizzare finché sta su github.io. Da togliere quando va su inbarberiavenezia.com -->
+<meta name="robots" content="noindex">
+<meta property="og:title" content="In Barberia Venezia · Bespoke eyewear handcrafted in Venice">
+<meta property="og:description" content="Bespoke eyewear in acetate and buffalo horn, handcrafted in our ateliers in Venice and Treviso. Our new website is coming soon.">
+<meta property="og:image" content="img/sfondo.jpg">
+<meta name="theme-color" content="#004C42">
+<!-- Loos arriva dal kit Adobe Fonts di Enrico (va aggiunto il dominio vero nelle impostazioni del kit) -->
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="stylesheet" href="https://use.typekit.net/era4bzi.css">
+<link rel="preload" as="image" href="img/sfondo.jpg">
+<link rel="stylesheet" href="css/coming-soon.css?v=20261230a">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+
+<!-- Il cielo (Figma "cooming soon" 250:59 e "cooming soon · telefono" 254:106) -->
+<div class="cielo" id="cielo" aria-hidden="true"></div>
+
+<!-- Fiori e uccelli: un palco grande come il frame Figma, ingrandito per coprire lo schermo. I pezzi li mette js/coming-soon.js -->
+<div class="scena" aria-hidden="true"><div class="palco" id="palco"></div></div>
+
+<main class="centro">
+  <img class="logo entra" src="img/logo-chiaro.svg" width="160" height="45" alt="In Barberia Venezia">
+  <div class="testi">
+    <h1 class="titolo entra">Our new website <br class="solo-tel">is <br class="solo-pc">taking shape.</h1>
+    <p class="paragrafo entra">In the meantime, our ateliers in Venice and Treviso are open as always. Write to us to arrange a fitting.</p>
+    <div class="bottoni">
+      <!-- INDIRIZZO PROVVISORIO: Enrico manda quello giusto -->
+      <a class="bottone primario entra" id="appuntamento" href="mailto:info@inbarberiavenezia.com?subject=Appointment%20request">Request an appointment</a>
+      <a class="bottone secondario entra" href="https://www.instagram.com/inbarberiaveneziaofficial/" target="_blank" rel="noopener">Instagram</a>
+    </div>
+  </div>
+</main>
+
+<footer class="piede entra-piede">
+  <p>In Barberia Srl · Venezia · Treviso<span class="solo-pc"> · </span><br class="solo-tel">VAT IT 05330180265</p>
+</footer>
+
+<script src="js/gsap.min.js"></script>
+<script src="js/coming-soon.js?v=20261230a"></script>
+</body>
+</html>
