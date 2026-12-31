@@ -120,3 +120,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cielo, .ent, .js .entra, .js .entra-piede { opacity: 1 !important; }
 }
+
+/* se il telefono trasforma comunque un numero in link, resta del colore del testo */
+.piede a { color: inherit; text-decoration: none; }
